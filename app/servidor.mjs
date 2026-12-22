@@ -30748,13 +30748,19 @@ var ahora = () => (/* @__PURE__ */ new Date()).toISOString(), nuevoId = () => cr
   k in POR_DEFECTO && hacer("insert into ajustes values(?,?) on conflict(clave) do update set valor=excluded.valor", k, JSON.stringify(v));
 }, VACIAS = new Set(`a al algo algun alguna algunas alguno algunos ante antes aqui asi aun aunque bajo bien cada casi como con contra cual cuales cuando cuanto de del desde donde dos durante e el ella ellas ellos en entre era eran es esa esas ese eso esos esta estaba estado estan estar estas este esto estos etc fue fueron gran ha haber habia han hasta hay he hecho incluso la las le les lo los mas me mediante medio menos mi mientras mis mismo misma mucha muchas mucho muchos muy nada ni no nos nosotros nuestra nuestro o os otra otras otro otros para parte pero poco por porque pues que quien quienes se sea sean segun ser si sido siempre siendo sin sino sobre solo son su sus tal tales tambien tan tanto te tiene tienen toda todas todo todos tras tu tus un una unas uno unos usted va vez y ya yo podemos puede pueden debe deben forma manera dentro ademas embargo cabe tipo partir trav\xE9s traves
 the of and to in is that for it as was with be by on not he this are or his from at which but have an had they you were their one all we can her has there been if more when will would who so no what how its these those also into than other our such may about use used using through between both while where they them do does did
-pag pp vol num doi http https www com org et al cap fig tabla figura`.split(/\s+/));
+pag pp vol num doi http https www com org et al cap fig tabla figura`.split(/\s+/)), NIVELES = [[/infantil/, "Infantil"], [/primaria/, "Primaria"], [/secundaria/, "Secundaria"], [/bachiller/, "Bachillerato"], [/universi|formacion del profesorado|magisterio|posgrado/, "Universidad"], [/museo/, "Museos"]];
 function buscar(consulta, n = 6, fuentes = null) {
-  let pal = [...new Set(norma(consulta).split(" ").filter((w2) => w2.length > 2 && !VACIAS.has(w2)))].slice(0, 24);
+  consulta = consulta.replace(/\bE\.?S\.?O\b\.?/g, "secundaria");
+  let cn2 = norma(consulta), niv = NIVELES.filter(([r]) => r.test(cn2)).map((x2) => x2[1]), pal = [...new Set(norma(consulta).split(" ").filter((w2) => w2.length > 2 && !VACIAS.has(w2)))].slice(0, 24);
   if (!pal.length) return [];
-  let q2 = pal.map((w2) => w2.length > 5 ? `"${w2.slice(0, Math.max(5, w2.length - 2))}"*` : `"${w2}"*`).join(" OR "), filas = todo(`select t.id,t.lugar,t.texto,t.orden,f.id fuente,f.clave,f.titulo,f.tipo,bm25(trozos_fts) p
+  let q2 = pal.map((w2) => w2.length > 5 ? `"${w2.slice(0, Math.max(5, w2.length - 2))}"*` : `"${w2}"*`).join(" OR "), filas = todo(`select t.id,t.lugar,t.texto,t.orden,f.id fuente,f.clave,f.titulo,f.tipo,f.nivel,bm25(trozos_fts) p
     from trozos_fts join trozos t on t.id=trozos_fts.rowid join fuentes f on f.id=t.fuente
-    where trozos_fts match ? order by p limit 60`, q2).filter((r) => !fuentes?.length || fuentes.includes(r.fuente)), cuenta = {}, sal = [];
+    where trozos_fts match ? order by p limit 60`, q2).filter((r) => !fuentes?.length || fuentes.includes(r.fuente));
+  if (niv.length) {
+    for (let r of filas) niv.includes(r.nivel) && (r.p = r.p * 1.6 - 1);
+    filas.sort((a4, b) => a4.p - b.p);
+  }
+  let cuenta = {}, sal = [];
   for (let r of filas)
     if (cuenta[r.fuente] = (cuenta[r.fuente] || 0) + 1, cuenta[r.fuente] <= 3 && sal.push(r), sal.length >= n) break;
   return sal;
@@ -45921,7 +45927,7 @@ ruta("POST", "/api/chat", async (q2, s) => {
     re && env("regla", re);
     let sk = elegirSkill(texto2), P = perfil(b.perfil);
     sk && env("skill", sk.nombre);
-    let previo = todo("select texto from mensajes where chat=? and rol='user' order by id desc limit 2", b.chat).map((x2) => x2.texto).join(" ").slice(0, 900), F = b.biblioteca === !1 ? [] : buscar(norma(texto2).split(" ").length > 6 ? texto2.slice(0, 1500) : previo, estado.ligero ? 3 : 6, b.fuentes);
+    let previo = todo("select texto from mensajes where chat=? and rol='user' order by id desc limit 2", b.chat).map((x2) => x2.texto).join(" ").slice(0, 900), F = b.biblioteca === !1 ? [] : buscar(norma(texto2).split(" ").length > 4 ? texto2.slice(0, 1500) : previo, estado.ligero ? 3 : 6, b.fuentes);
     env("fuentes", F.map((f) => ({ clave: f.clave, id: f.fuente, titulo: f.titulo, lugar: f.lugar, texto: f.texto.slice(0, 500) })));
     let sis = sistema(sk, P), extra = b.biblioteca === !1 ? "" : bloqueFuentes(F);
     if (estado.fase !== "listo") throw new SinMotor(estado.detalle || "La IA todav\xEDa no est\xE1 lista.");

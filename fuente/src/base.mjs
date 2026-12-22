@@ -45,13 +45,15 @@ the of and to in is that for it as was with be by on not he this are or his from
 pag pp vol num doi http https www com org et al cap fig tabla figura`.split(/\s+/));
 
 // Búsqueda por raíz aproximada: funciona sin modelo de embeddings y con plurales y conjugaciones.
+const NIVELES = [[/infantil/, 'Infantil'], [/primaria/, 'Primaria'], [/secundaria/, 'Secundaria'], [/bachiller/, 'Bachillerato'], [/universi|formacion del profesorado|magisterio|posgrado/, 'Universidad'], [/museo/, 'Museos']];
 export function buscar(consulta, n = 6, fuentes = null) {
+  consulta = consulta.replace(/\bE\.?S\.?O\b\.?/g, 'secundaria'); const cn = norma(consulta), niv = NIVELES.filter(([r]) => r.test(cn)).map(x => x[1]);
   const pal = [...new Set(norma(consulta).split(' ').filter(w => w.length > 2 && !VACIAS.has(w)))].slice(0, 24);
   if (!pal.length) return [];
   const q = pal.map(w => w.length > 5 ? `"${w.slice(0, Math.max(5, w.length - 2))}"*` : `"${w}"*`).join(' OR ');
-  const filas = todo(`select t.id,t.lugar,t.texto,t.orden,f.id fuente,f.clave,f.titulo,f.tipo,bm25(trozos_fts) p
+  const filas = todo(`select t.id,t.lugar,t.texto,t.orden,f.id fuente,f.clave,f.titulo,f.tipo,f.nivel,bm25(trozos_fts) p
     from trozos_fts join trozos t on t.id=trozos_fts.rowid join fuentes f on f.id=t.fuente
-    where trozos_fts match ? order by p limit 60`, q).filter(r => !fuentes?.length || fuentes.includes(r.fuente));
+    where trozos_fts match ? order by p limit 60`, q).filter(r => !fuentes?.length || fuentes.includes(r.fuente)); if (niv.length) { for (const r of filas) if (niv.includes(r.nivel)) r.p = r.p * 1.6 - 1; filas.sort((a, b) => a.p - b.p); }
   const cuenta = {}, sal = [];
   for (const r of filas) { cuenta[r.fuente] = (cuenta[r.fuente] || 0) + 1; if (cuenta[r.fuente] <= 3) sal.push(r); if (sal.length >= n) break; }
   return sal;
