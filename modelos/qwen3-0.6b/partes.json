@@ -1,0 +1,14 @@
+{
+ "archivo": "Qwen3-0.6B-Q4_K_M.gguf",
+ "bytes": 396705472,
+ "sha256": "ac2d97712095a558e31573f62f466a3f9d93990898b0ec79d7c974c1780d524a",
+ "origen": "https://huggingface.co/unsloth/Qwen3-0.6B-GGUF",
+ "licencia": "Apache-2.0",
+ "partes": [
+  "parte-1.bin",
+  "parte-2.bin",
+  "parte-3.bin",
+  "parte-4.bin",
+  "parte-5.bin"
+ ]
+}

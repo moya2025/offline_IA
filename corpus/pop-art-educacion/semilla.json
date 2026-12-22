@@ -1,0 +1,1009 @@
+[
+ {
+  "n": 1,
+  "titulo": "La enseñanza del «pop art» en educación primaria: una experiencia innovadora y transgresora",
+  "nivel": "Primaria",
+  "url": "https://dialnet.unirioja.es/servlet/articulo?codigo=5529317",
+  "falta": [],
+  "csl": {
+   "type": "article-journal",
+   "title": "La enseñanza del «pop art» en educación primaria: una experiencia innovadora y transgresora",
+   "author": [
+    {
+     "family": "Mediero González",
+     "given": "Aroa"
+    }
+   ],
+   "issued": {
+    "date-parts": [
+     [
+      2016
+     ]
+    ]
+   },
+   "container-title": "Iber: Didáctica de las ciencias sociales, geografía e historia",
+   "issue": "82",
+   "URL": "https://dialnet.unirioja.es/servlet/articulo?codigo=5529317"
+  }
+ },
+ {
+  "n": 2,
+  "titulo": "Propuesta de intervención: El Pop Art para alumnos de Educación Primaria",
+  "nivel": "Primaria",
+  "url": "https://uvadoc.uva.es/handle/10324/63734",
+  "falta": [
+   "año"
+  ],
+  "csl": {
+   "type": "thesis",
+   "title": "Propuesta de intervención: El Pop Art para alumnos de Educación Primaria",
+   "author": [
+    {
+     "family": "Álvarez Pereira",
+     "given": "Kevin"
+    }
+   ],
+   "genre": "Trabajo de fin de grado",
+   "publisher": "Universidad de Valladolid",
+   "URL": "https://uvadoc.uva.es/handle/10324/63734"
+  }
+ },
+ {
+  "n": 3,
+  "titulo": "Propuesta didáctica para la etapa de Educación Infantil basada en Andy Warhol y su obra",
+  "nivel": "Infantil",
+  "url": "https://uvadoc.uva.es/handle/10324/14633",
+  "falta": [],
+  "csl": {
+   "type": "thesis",
+   "title": "Propuesta didáctica para la etapa de Educación Infantil basada en Andy Warhol y su obra",
+   "author": [
+    {
+     "family": "González Barragán",
+     "given": "Lucrecia"
+    }
+   ],
+   "issued": {
+    "date-parts": [
+     [
+      2015
+     ]
+    ]
+   },
+   "genre": "Trabajo de fin de grado",
+   "publisher": "Universidad de Valladolid",
+   "URL": "https://uvadoc.uva.es/handle/10324/14633"
+  }
+ },
+ {
+  "n": 4,
+  "titulo": "The Impacts of Different Sorts of Art Education on Pupils’ Preference for 20th-Century Art Movements",
+  "nivel": "Primaria",
+  "url": "https://www.mdpi.com/2227-7102/10/1/15",
+  "falta": [],
+  "csl": {
+   "type": "article-journal",
+   "title": "The Impacts of Different Sorts of Art Education on Pupils’ Preference for 20th-Century Art Movements",
+   "author": [
+    {
+     "family": "Kardum",
+     "given": "G."
+    },
+    {
+     "family": "Kuščević",
+     "given": "D."
+    },
+    {
+     "family": "Brajčić",
+     "given": "M."
+    }
+   ],
+   "issued": {
+    "date-parts": [
+     [
+      2020
+     ]
+    ]
+   },
+   "container-title": "Education Sciences",
+   "volume": "10",
+   "issue": "1",
+   "page": "15",
+   "DOI": "10.3390/educsci10010015",
+   "URL": "https://www.mdpi.com/2227-7102/10/1/15"
+  }
+ },
+ {
+  "n": 5,
+  "titulo": "Pop Art, jugamos a ser Andy Warhol",
+  "nivel": "Primaria",
+  "url": "https://facilitamos.catedu.es/primariaeducacionartistica/propuesta-didactica/ud1-1-pop-art-jugamos-a-ser-warholl",
+  "falta": [
+   "año"
+  ],
+  "csl": {
+   "type": "webpage",
+   "title": "Pop Art, jugamos a ser Andy Warhol",
+   "author": [
+    {
+     "family": "Macipe Costa",
+     "given": "Joaquín"
+    },
+    {
+     "family": "Pastor Porcar",
+     "given": "Bárbara"
+    }
+   ],
+   "container-title": "CATEDU, Primaria: Educación Artística",
+   "URL": "https://facilitamos.catedu.es/primariaeducacionartistica/propuesta-didactica/ud1-1-pop-art-jugamos-a-ser-warholl",
+   "accessed": {
+    "date-parts": [
+     [
+      2026,
+      12,
+      22
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "n": 6,
+  "titulo": "Cultura visual y producción artística en la sociedad prosumidora. Un proyecto de innovación educativa para la etapa de primaria",
+  "nivel": "Primaria",
+  "url": "https://zaguan.unizar.es/record/161366/files/TAZ-TFG-2025-836.pdf",
+  "falta": [
+   "autor"
+  ],
+  "csl": {
+   "type": "thesis",
+   "title": "Cultura visual y producción artística en la sociedad prosumidora. Un proyecto de innovación educativa para la etapa de primaria",
+   "issued": {
+    "date-parts": [
+     [
+      2025
+     ]
+    ]
+   },
+   "genre": "Trabajo de fin de grado",
+   "publisher": "Universidad de Zaragoza",
+   "URL": "https://zaguan.unizar.es/record/161366/files/TAZ-TFG-2025-836.pdf"
+  }
+ },
+ {
+  "n": 7,
+  "titulo": "Pop Art-Inspired Self-Portraits",
+  "nivel": "Primaria",
+  "url": "https://eric.ed.gov/?id=EJ941836",
+  "falta": [],
+  "csl": {
+   "type": "article-magazine",
+   "title": "Pop Art-Inspired Self-Portraits",
+   "author": [
+    {
+     "family": "Goodwin",
+     "given": "Donna J."
+    }
+   ],
+   "issued": {
+    "date-parts": [
+     [
+      2011
+     ]
+    ]
+   },
+   "container-title": "Arts & Activities",
+   "volume": "149",
+   "issue": "3",
+   "page": "36-37",
+   "URL": "https://eric.ed.gov/?id=EJ941836"
+  }
+ },
+ {
+  "n": 8,
+  "titulo": "Pop Art in the Art Class",
+  "nivel": "General",
+  "url": "https://eric.ed.gov/?id=EJ113619",
+  "falta": [],
+  "csl": {
+   "type": "article-magazine",
+   "title": "Pop Art in the Art Class",
+   "author": [
+    {
+     "family": "Miller",
+     "given": "Louis J."
+    }
+   ],
+   "issued": {
+    "date-parts": [
+     [
+      1975
+     ]
+    ]
+   },
+   "container-title": "School Arts",
+   "volume": "74",
+   "issue": "7",
+   "page": "20-21",
+   "URL": "https://eric.ed.gov/?id=EJ113619"
+  }
+ },
+ {
+  "n": 9,
+  "titulo": "El arte pop como manifestación artística pedagógica para fortalecer el pensamiento creativo con estudiantes de séptimo grado",
+  "nivel": "Secundaria",
+  "url": "https://repositorio.udes.edu.co/handle/001/9353",
+  "falta": [
+   "autor"
+  ],
+  "csl": {
+   "type": "thesis",
+   "title": "El arte pop como manifestación artística pedagógica para fortalecer el pensamiento creativo con estudiantes de séptimo grado",
+   "issued": {
+    "date-parts": [
+     [
+      2022
+     ]
+    ]
+   },
+   "genre": "Trabajo de grado de maestría",
+   "publisher": "Universidad de Santander (UDES)",
+   "URL": "https://repositorio.udes.edu.co/handle/001/9353"
+  }
+ },
+ {
+  "n": 10,
+  "titulo": "Pop me: autorretratos en 1.º de la ESO",
+  "nivel": "Secundaria",
+  "url": "https://bibliotecalbc.wordpress.com/2024/05/30/pop-me-autorretratos-en-1o-de-la-eso/",
+  "falta": [],
+  "csl": {
+   "type": "post-weblog",
+   "title": "Pop me: autorretratos en 1.º de la ESO",
+   "author": [
+    {
+     "literal": "Biblioteca La historia interminable"
+    }
+   ],
+   "issued": {
+    "date-parts": [
+     [
+      2024
+     ]
+    ]
+   },
+   "URL": "https://bibliotecalbc.wordpress.com/2024/05/30/pop-me-autorretratos-en-1o-de-la-eso/",
+   "accessed": {
+    "date-parts": [
+     [
+      2026,
+      12,
+      22
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "n": 11,
+  "titulo": "Aplicación de una pedagogía crítica para el aprendizaje del Arte",
+  "nivel": "Secundaria",
+  "url": "https://repositorio.ual.es/bitstream/handle/10835/5813/TFM.pdf?sequence=1&isAllowed=y",
+  "falta": [
+   "autor",
+   "año"
+  ],
+  "csl": {
+   "type": "thesis",
+   "title": "Aplicación de una pedagogía crítica para el aprendizaje del Arte",
+   "genre": "Trabajo de fin de máster",
+   "publisher": "Universidad de Almería",
+   "URL": "https://repositorio.ual.es/bitstream/handle/10835/5813/TFM.pdf?sequence=1&isAllowed=y"
+  }
+ },
+ {
+  "n": 12,
+  "titulo": "YouTubeVida, Fakebook, Postugram…",
+  "nivel": "Secundaria",
+  "url": "https://www.researchgate.net/publication/339295682_YoTubeVida_Fakebook_Postugram",
+  "falta": [
+   "autor",
+   "año"
+  ],
+  "csl": {
+   "type": "article-journal",
+   "title": "YouTubeVida, Fakebook, Postugram…",
+   "URL": "https://www.researchgate.net/publication/339295682_YoTubeVida_Fakebook_Postugram"
+  }
+ },
+ {
+  "n": 13,
+  "titulo": "Recreando el Arte: el aprendizaje basado en proyectos para introducir la Historia del Arte en la Educación Secundaria Obligatoria",
+  "nivel": "Secundaria",
+  "url": "https://digibuo.uniovi.es/dspace/bitstream/handle/10651/59500/TFM_ClaudiaZapicoGutierrez.pdf?sequence=4",
+  "falta": [
+   "año"
+  ],
+  "csl": {
+   "type": "thesis",
+   "title": "Recreando el Arte: el aprendizaje basado en proyectos para introducir la Historia del Arte en la Educación Secundaria Obligatoria",
+   "author": [
+    {
+     "family": "Zapico Gutiérrez",
+     "given": "Claudia"
+    }
+   ],
+   "genre": "Trabajo de fin de máster",
+   "publisher": "Universidad de Oviedo",
+   "URL": "https://digibuo.uniovi.es/dspace/bitstream/handle/10651/59500/TFM_ClaudiaZapicoGutierrez.pdf?sequence=4"
+  }
+ },
+ {
+  "n": 14,
+  "titulo": "KS3 Easy 3D Pop Art Sculpture Project",
+  "nivel": "Secundaria",
+  "url": "https://theartteacher.net/2021/08/27/ks3-pop-art-sculpture-3d-project/",
+  "falta": [],
+  "csl": {
+   "type": "webpage",
+   "title": "KS3 Easy 3D Pop Art Sculpture Project",
+   "author": [
+    {
+     "literal": "The Art Teacher"
+    }
+   ],
+   "issued": {
+    "date-parts": [
+     [
+      2021
+     ]
+    ]
+   },
+   "URL": "https://theartteacher.net/2021/08/27/ks3-pop-art-sculpture-3d-project/",
+   "accessed": {
+    "date-parts": [
+     [
+      2026,
+      12,
+      22
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "n": 15,
+  "titulo": "Explorando el Pop Art: un proyecto colaborativo de expresión artística. Plan de clase",
+  "nivel": "Secundaria",
+  "url": "https://edtk.co/p/80385",
+  "falta": [
+   "autor"
+  ],
+  "csl": {
+   "type": "webpage",
+   "title": "Explorando el Pop Art: un proyecto colaborativo de expresión artística. Plan de clase",
+   "issued": {
+    "date-parts": [
+     [
+      2024
+     ]
+    ]
+   },
+   "URL": "https://edtk.co/p/80385",
+   "accessed": {
+    "date-parts": [
+     [
+      2026,
+      12,
+      22
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "n": 16,
+  "titulo": "Apprehending Modern Art Movements and Artists to Secondary School Students Through Pop-up Technique",
+  "nivel": "Primaria",
+  "url": "https://idildergisi.com/en/article/view/988",
+  "falta": [],
+  "csl": {
+   "type": "article-journal",
+   "title": "Apprehending Modern Art Movements and Artists to Secondary School Students Through Pop-up Technique",
+   "author": [
+    {
+     "family": "Çakmakoğlu Kuru",
+     "given": "A."
+    },
+    {
+     "family": "Ceylan",
+     "given": "H. B."
+    }
+   ],
+   "issued": {
+    "date-parts": [
+     [
+      2019
+     ]
+    ]
+   },
+   "container-title": "idil",
+   "volume": "8",
+   "issue": "62",
+   "page": "1327-1338",
+   "DOI": "10.7816/idil-08-62-07",
+   "URL": "https://idildergisi.com/en/article/view/988"
+  }
+ },
+ {
+  "n": 17,
+  "titulo": "The Aesthetic Discourse of the Pop Artists and its Representations in the Output of Students of the Department of Art Education",
+  "nivel": "Universidad",
+  "url": "https://repository.uobaghdad.edu.iq/articles/jcofarts-77",
+  "falta": [
+   "año"
+  ],
+  "csl": {
+   "type": "article-journal",
+   "title": "The Aesthetic Discourse of the Pop Artists and its Representations in the Output of Students of the Department of Art Education",
+   "author": [
+    {
+     "family": "Abid",
+     "given": "Hind Abdullah"
+    }
+   ],
+   "URL": "https://repository.uobaghdad.edu.iq/articles/jcofarts-77"
+  }
+ },
+ {
+  "n": 18,
+  "titulo": "Pop Culture in the Classroom: Associations with Student Learning Outcomes and the Underlying Psychological Mechanisms",
+  "nivel": "Universidad",
+  "url": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12189579/",
+  "falta": [
+   "autor"
+  ],
+  "csl": {
+   "type": "article-journal",
+   "title": "Pop Culture in the Classroom: Associations with Student Learning Outcomes and the Underlying Psychological Mechanisms",
+   "issued": {
+    "date-parts": [
+     [
+      2025
+     ]
+    ]
+   },
+   "container-title": "Behavioral Sciences",
+   "volume": "15",
+   "issue": "6",
+   "page": "731",
+   "DOI": "10.3390/bs15060731",
+   "URL": "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC12189579/"
+  }
+ },
+ {
+  "n": 19,
+  "titulo": "On popular art as a source of adult learning",
+  "nivel": "Universidad",
+  "url": "https://www.researchgate.net/publication/355795926_On_popular_art_as_a_source_of_adult_learning",
+  "falta": [
+   "año"
+  ],
+  "csl": {
+   "type": "article-journal",
+   "title": "On popular art as a source of adult learning",
+   "author": [
+    {
+     "literal": "Litawa"
+    }
+   ],
+   "URL": "https://www.researchgate.net/publication/355795926_On_popular_art_as_a_source_of_adult_learning"
+  }
+ },
+ {
+  "n": 20,
+  "titulo": "Expanding Multimodal Artistic Expression and Appreciation Methods through Integrating Augmented Reality",
+  "nivel": "Universidad",
+  "url": "https://onlinelibrary.wiley.com/doi/10.1111/jade.12434",
+  "falta": [],
+  "csl": {
+   "type": "article-journal",
+   "title": "Expanding Multimodal Artistic Expression and Appreciation Methods through Integrating Augmented Reality",
+   "author": [
+    {
+     "literal": "Lim"
+    }
+   ],
+   "issued": {
+    "date-parts": [
+     [
+      2022
+     ]
+    ]
+   },
+   "container-title": "International Journal of Art & Design Education",
+   "DOI": "10.1111/jade.12434",
+   "URL": "https://onlinelibrary.wiley.com/doi/10.1111/jade.12434"
+  }
+ },
+ {
+  "n": 21,
+  "titulo": "Augmented Reality in Higher Education: An Evaluation Program in Initial Teacher Training",
+  "nivel": "Universidad",
+  "url": "https://doi.org/10.3390/educsci10020026",
+  "falta": [
+   "autor"
+  ],
+  "csl": {
+   "type": "article-journal",
+   "title": "Augmented Reality in Higher Education: An Evaluation Program in Initial Teacher Training",
+   "issued": {
+    "date-parts": [
+     [
+      2020
+     ]
+    ]
+   },
+   "container-title": "Education Sciences",
+   "volume": "10",
+   "issue": "2",
+   "page": "26",
+   "DOI": "10.3390/educsci10020026",
+   "URL": "https://doi.org/10.3390/educsci10020026"
+  }
+ },
+ {
+  "n": 22,
+  "titulo": "Pop Culture Art as Educational Bridge: Connecting Generations through Games and Animation Movies in Classroom Environment",
+  "nivel": "General",
+  "url": "https://www.scirp.org/journal/paperinformation?paperid=124784",
+  "falta": [],
+  "csl": {
+   "type": "article-journal",
+   "title": "Pop Culture Art as Educational Bridge: Connecting Generations through Games and Animation Movies in Classroom Environment",
+   "author": [
+    {
+     "family": "Tosi",
+     "given": "Rafael Iwamoto"
+    }
+   ],
+   "issued": {
+    "date-parts": [
+     [
+      2023
+     ]
+    ]
+   },
+   "container-title": "Open Journal of Social Sciences",
+   "volume": "11",
+   "issue": "5",
+   "page": "18-32",
+   "DOI": "10.4236/jss.2023.115003",
+   "URL": "https://www.scirp.org/journal/paperinformation?paperid=124784"
+  }
+ },
+ {
+  "n": 23,
+  "titulo": "Lesson Three: Transforming Everyday Objects",
+  "nivel": "Museos",
+  "url": "https://www.moma.org/moma_learning/docs/MAI7_3.pdf",
+  "falta": [],
+  "csl": {
+   "type": "webpage",
+   "title": "Lesson Three: Transforming Everyday Objects",
+   "author": [
+    {
+     "literal": "The Museum of Modern Art"
+    }
+   ],
+   "issued": {
+    "date-parts": [
+     [
+      2007
+     ]
+    ]
+   },
+   "container-title": "Guía educativa del MoMA",
+   "genre": "Guía para docentes",
+   "URL": "https://www.moma.org/moma_learning/docs/MAI7_3.pdf",
+   "accessed": {
+    "date-parts": [
+     [
+      2026,
+      12,
+      22
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "n": 24,
+  "titulo": "Lessons",
+  "nivel": "Museos",
+  "url": "https://www.warhol.org/lessons/",
+  "falta": [
+   "año"
+  ],
+  "csl": {
+   "type": "webpage",
+   "title": "Lessons",
+   "author": [
+    {
+     "literal": "The Andy Warhol Museum"
+    }
+   ],
+   "URL": "https://www.warhol.org/lessons/",
+   "accessed": {
+    "date-parts": [
+     [
+      2026,
+      12,
+      22
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "n": 25,
+  "titulo": "Icon Portraits",
+  "nivel": "Museos",
+  "url": "https://www.warhol.org/wp-content/uploads/2017/10/Lessons-Icon-portraits.docx",
+  "falta": [],
+  "csl": {
+   "type": "webpage",
+   "title": "Icon Portraits",
+   "author": [
+    {
+     "literal": "The Andy Warhol Museum"
+    }
+   ],
+   "issued": {
+    "date-parts": [
+     [
+      2017
+     ]
+    ]
+   },
+   "genre": "Plan de lección",
+   "URL": "https://www.warhol.org/wp-content/uploads/2017/10/Lessons-Icon-portraits.docx",
+   "accessed": {
+    "date-parts": [
+     [
+      2026,
+      12,
+      22
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "n": 26,
+  "titulo": "e-lessons from The Warhol",
+  "nivel": "Museos",
+  "url": "https://carnegiemuseums.org/magazine-archive/2006/winter/feature1.html",
+  "falta": [],
+  "csl": {
+   "type": "article-magazine",
+   "title": "e-lessons from The Warhol",
+   "author": [
+    {
+     "literal": "Carnegie Museums of Pittsburgh"
+    }
+   ],
+   "issued": {
+    "date-parts": [
+     [
+      2006
+     ]
+    ]
+   },
+   "container-title": "Carnegie Magazine",
+   "URL": "https://carnegiemuseums.org/magazine-archive/2006/winter/feature1.html"
+  }
+ },
+ {
+  "n": 27,
+  "titulo": "Roy Lichtenstein: Pop Art Comic Book Style Self-Portraits",
+  "nivel": "Museos",
+  "url": "https://kimballartcenter.org/wp-content/uploads/2016/12/EVA-5-16-17.pdf",
+  "falta": [],
+  "csl": {
+   "type": "webpage",
+   "title": "Roy Lichtenstein: Pop Art Comic Book Style Self-Portraits",
+   "author": [
+    {
+     "literal": "Kimball Art Center"
+    }
+   ],
+   "issued": {
+    "date-parts": [
+     [
+      2017
+     ]
+    ]
+   },
+   "genre": "Plan de lección",
+   "URL": "https://kimballartcenter.org/wp-content/uploads/2016/12/EVA-5-16-17.pdf",
+   "accessed": {
+    "date-parts": [
+     [
+      2026,
+      12,
+      22
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "n": 28,
+  "titulo": "Del compromiso al Pop. Fichas",
+  "nivel": "Museos",
+  "url": "https://www.museodelarioja.es/wp-content/uploads/Del-Compromiso-al-Pop.pdf",
+  "falta": [
+   "año"
+  ],
+  "csl": {
+   "type": "report",
+   "title": "Del compromiso al Pop. Fichas",
+   "author": [
+    {
+     "literal": "Museo de La Rioja"
+    }
+   ],
+   "publisher": "Museo de La Rioja, Departamento de Educación y Acción Cultural",
+   "URL": "https://www.museodelarioja.es/wp-content/uploads/Del-Compromiso-al-Pop.pdf",
+   "accessed": {
+    "date-parts": [
+     [
+      2026,
+      12,
+      22
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "n": 29,
+  "titulo": "Teaching and Collaboration",
+  "nivel": "Universidad",
+  "url": "https://hammer.ucla.edu/collections/grunwald-center-collection/corita-kent/art/themes/teaching",
+  "falta": [
+   "año"
+  ],
+  "csl": {
+   "type": "webpage",
+   "title": "Teaching and Collaboration",
+   "author": [
+    {
+     "literal": "Hammer Museum"
+    }
+   ],
+   "container-title": "Corita Kent, Grunwald Center Collection",
+   "URL": "https://hammer.ucla.edu/collections/grunwald-center-collection/corita-kent/art/themes/teaching",
+   "accessed": {
+    "date-parts": [
+     [
+      2026,
+      12,
+      22
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "n": 30,
+  "titulo": "Corita Kent and the Language of Pop",
+  "nivel": "Universidad",
+  "url": "https://hammer.ucla.edu/fileadmin/media/Digital_archives/Corita_Kent/Essays/susan-dackerman_corita-kent-and-the-language-of-pop.pdf",
+  "falta": [],
+  "csl": {
+   "type": "report",
+   "title": "Corita Kent and the Language of Pop",
+   "author": [
+    {
+     "family": "Dackerman",
+     "given": "Susan"
+    }
+   ],
+   "issued": {
+    "date-parts": [
+     [
+      2015
+     ]
+    ]
+   },
+   "publisher": "Harvard Art Museums",
+   "URL": "https://hammer.ucla.edu/fileadmin/media/Digital_archives/Corita_Kent/Essays/susan-dackerman_corita-kent-and-the-language-of-pop.pdf",
+   "accessed": {
+    "date-parts": [
+     [
+      2026,
+      12,
+      22
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "n": 31,
+  "titulo": "Corita Kent",
+  "nivel": "Universidad",
+  "url": "https://alwaysbearound.holycross.edu/?p=160",
+  "falta": [
+   "año"
+  ],
+  "csl": {
+   "type": "webpage",
+   "title": "Corita Kent",
+   "author": [
+    {
+     "family": "Howard",
+     "given": "Nathan"
+    }
+   ],
+   "publisher": "College of the Holy Cross",
+   "URL": "https://alwaysbearound.holycross.edu/?p=160",
+   "accessed": {
+    "date-parts": [
+     [
+      2026,
+      12,
+      22
+     ]
+    ]
+   }
+  }
+ },
+ {
+  "n": 32,
+  "titulo": "Del Pop a las nuevas prácticas populares",
+  "nivel": "General",
+  "url": "https://dialnet.unirioja.es/descarga/articulo/5443268.pdf",
+  "falta": [],
+  "csl": {
+   "type": "article-journal",
+   "title": "Del Pop a las nuevas prácticas populares",
+   "author": [
+    {
+     "family": "Arbulú",
+     "given": "Claudia"
+    }
+   ],
+   "issued": {
+    "date-parts": [
+     [
+      2014
+     ]
+    ]
+   },
+   "URL": "https://dialnet.unirioja.es/descarga/articulo/5443268.pdf"
+  }
+ },
+ {
+  "n": 33,
+  "titulo": "El Pop Art y su influencia en la publicidad del siglo XX",
+  "nivel": "Bachillerato",
+  "url": "https://uvadoc.uva.es/bitstream/10324/48691/1/TFG-N.%201659.pdf",
+  "falta": [
+   "autor",
+   "año"
+  ],
+  "csl": {
+   "type": "thesis",
+   "title": "El Pop Art y su influencia en la publicidad del siglo XX",
+   "genre": "Trabajo de fin de grado",
+   "publisher": "Universidad de Valladolid",
+   "URL": "https://uvadoc.uva.es/bitstream/10324/48691/1/TFG-N.%201659.pdf"
+  }
+ },
+ {
+  "n": 34,
+  "titulo": "Hacia una educación crítica del arte y la cultura visual en una sociedad compleja: ampliación del marco epistemológico para la construcción del currículum de secundaria en una sociedad de tránsito",
+  "nivel": "Universidad",
+  "url": "https://repositorio.uam.es/handle/10486/667217",
+  "falta": [],
+  "csl": {
+   "type": "thesis",
+   "title": "Hacia una educación crítica del arte y la cultura visual en una sociedad compleja: ampliación del marco epistemológico para la construcción del currículum de secundaria en una sociedad de tránsito",
+   "author": [
+    {
+     "family": "Navarro Barba",
+     "given": "José Antonio"
+    }
+   ],
+   "issued": {
+    "date-parts": [
+     [
+      2015
+     ]
+    ]
+   },
+   "genre": "Tesis doctoral",
+   "publisher": "Universidad Autónoma de Madrid",
+   "URL": "https://repositorio.uam.es/handle/10486/667217"
+  }
+ },
+ {
+  "n": 35,
+  "titulo": "El profesor de Educación Plástica y Visual y los imaginarios: nuevos retos en educación artística",
+  "nivel": "Universidad",
+  "url": "https://idus.us.es/server/api/core/bitstreams/a1a2082c-5c13-453a-be82-ce4780fc44b1/content",
+  "falta": [],
+  "csl": {
+   "type": "thesis",
+   "title": "El profesor de Educación Plástica y Visual y los imaginarios: nuevos retos en educación artística",
+   "author": [
+    {
+     "family": "Reina García",
+     "given": "Francisco M."
+    }
+   ],
+   "issued": {
+    "date-parts": [
+     [
+      2017
+     ]
+    ]
+   },
+   "genre": "Tesis doctoral",
+   "publisher": "Universidad de Sevilla",
+   "URL": "https://idus.us.es/server/api/core/bitstreams/a1a2082c-5c13-453a-be82-ce4780fc44b1/content"
+  }
+ },
+ {
+  "n": 36,
+  "titulo": "Una nueva mirada a la educación artística desde el paradigma del desarrollo humano",
+  "nivel": "Universidad",
+  "url": "https://webs.ucm.es/BUCM/tesis/bba/ucm-t28786.pdf",
+  "falta": [],
+  "csl": {
+   "type": "thesis",
+   "title": "Una nueva mirada a la educación artística desde el paradigma del desarrollo humano",
+   "author": [
+    {
+     "family": "Díez del Corral Pérez-Soba",
+     "given": "Pilar"
+    }
+   ],
+   "issued": {
+    "date-parts": [
+     [
+      2005
+     ]
+    ]
+   },
+   "genre": "Tesis doctoral",
+   "publisher": "Universidad Complutense de Madrid",
+   "URL": "https://webs.ucm.es/BUCM/tesis/bba/ucm-t28786.pdf"
+  }
+ },
+ {
+  "n": 37,
+  "titulo": "La experiencia educativa del aprendizaje de la cultura visual: una trama entre intervenciones de artistas y manifestaciones artísticas contemporáneas",
+  "nivel": "Universidad",
+  "url": "https://diposit.ub.edu/items/8f20d6a6-bafd-4c8e-960a-df6b76fe0fad",
+  "falta": [
+   "año"
+  ],
+  "csl": {
+   "type": "thesis",
+   "title": "La experiencia educativa del aprendizaje de la cultura visual: una trama entre intervenciones de artistas y manifestaciones artísticas contemporáneas",
+   "author": [
+    {
+     "family": "Guidalevich",
+     "given": "Valerie"
+    }
+   ],
+   "genre": "Tesis doctoral",
+   "publisher": "Universitat de Barcelona",
+   "URL": "https://diposit.ub.edu/items/8f20d6a6-bafd-4c8e-960a-df6b76fe0fad"
+  }
+ }
+]

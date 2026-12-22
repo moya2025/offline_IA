@@ -1,0 +1,2 @@
+// Extensión de Markdown compartida: recuadros con «::: recuadro Título … :::»
+export const recuadro = { name: 'recuadro', level: 'block', start: s => s.match(/^:::/m)?.index, tokenizer(s) { const m = s.match(/^:::[ \t]*recuadro[ \t]*([^\n]*)\n([\s\S]*?)\n:::[ \t]*(?:\n+|$)/i); if (!m) return; const t = { type: 'recuadro', raw: m[0], titulo: m[1].trim(), tokens: [] }; this.lexer.blockTokens(m[2], t.tokens); return t; } };
