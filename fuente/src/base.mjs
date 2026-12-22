@@ -36,7 +36,7 @@ export const sinTildes = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
 export const norma = s => sinTildes(s.toLowerCase()).replace(/[^a-z0-9ñ ]+/g, ' ').replace(/\s+/g, ' ').trim();
 export const contarPalabras = t => (t.match(/[\p{L}\p{N}]+/gu) || []).length;
 
-const POR_DEFECTO = { contexto: 16384, hilos: 0, temperatura: 0.7, motorUrl: '', motor: 'auto', modo: 'local', modelo: '', modeloVoz: '', biblioteca: true, idioma: 'es' };
+const POR_DEFECTO = { contexto: 16384, hilos: 0, temperatura: 0.7, motorUrl: '', motor: 'auto', limite: 8, grafica: true, modo: 'local', modelo: '', modeloVoz: '', biblioteca: true, idioma: 'es' };
 export const ajustes = () => { const o = { ...POR_DEFECTO }; for (const r of todo('select * from ajustes')) o[r.clave] = JSON.parse(r.valor); return o; };
 export const ponAjuste = (k, v) => { if (k in POR_DEFECTO) hacer('insert into ajustes values(?,?) on conflict(clave) do update set valor=excluded.valor', k, JSON.stringify(v)); };
 

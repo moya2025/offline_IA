@@ -30740,7 +30740,7 @@ var ahora = () => (/* @__PURE__ */ new Date()).toISOString(), nuevoId = () => cr
   } catch (e) {
     throw db.exec("rollback"), e;
   }
-}, sinTildes = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, ""), norma = (s) => sinTildes(s.toLowerCase()).replace(/[^a-z0-9ñ ]+/g, " ").replace(/\s+/g, " ").trim(), contarPalabras = (t) => (t.match(/[\p{L}\p{N}]+/gu) || []).length, POR_DEFECTO = { contexto: 16384, hilos: 0, temperatura: 0.7, motorUrl: "", motor: "auto", modo: "local", modelo: "", modeloVoz: "", biblioteca: !0, idioma: "es" }, ajustes = () => {
+}, sinTildes = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, ""), norma = (s) => sinTildes(s.toLowerCase()).replace(/[^a-z0-9ñ ]+/g, " ").replace(/\s+/g, " ").trim(), contarPalabras = (t) => (t.match(/[\p{L}\p{N}]+/gu) || []).length, POR_DEFECTO = { contexto: 16384, hilos: 0, temperatura: 0.7, motorUrl: "", motor: "auto", limite: 8, grafica: !0, modo: "local", modelo: "", modeloVoz: "", biblioteca: !0, idioma: "es" }, ajustes = () => {
   let o = { ...POR_DEFECTO };
   for (let r of todo("select * from ajustes")) o[r.clave] = JSON.parse(r.valor);
   return o;
@@ -31401,12 +31401,13 @@ async function hardware() {
 `)[0].match(/^(.*),\s*(\d+)/);
     ok(m2 ? { nombre: m2[1].trim(), vram: Math.round(m2[2] / 1024) } : null);
   })));
-  let ram = Math.round(os.totalmem() / 1074e6), v = gpu?.vram || 0, [m, tag, nota] = v >= 24 ? ["Qwen3.5 27B", "qwen3.5:27b", "Escribe muy bien y va fluido en la tarjeta gr\xE1fica."] : v >= 8 || ram >= 15 ? ["Qwen3.5 9B", "qwen3.5:9b", v >= 8 ? "Cabe en la tarjeta gr\xE1fica: respuestas fluidas." : "Funciona con el procesador. Los textos largos tardan minutos."] : ram >= 7 || v >= 4 ? ["Qwen3.5 4B", "qwen3.5:4b", "Justo de memoria: cierra otros programas."] : ["Qwen3 0.6B (incluido)", "", "Poca memoria: qu\xE9date con el modelo incluido."];
-  return { ram, nucleos: os.cpus().length, gpu, recomendado: m, tag, nota };
+  let ram = Math.min(ajustes().limite, Math.round(os.totalmem() / 1074e6)), v = Math.min(ajustes().limite, gpu?.vram || 0), [m, tag, nota] = v >= 24 ? ["Qwen3.5 27B", "qwen3.5:27b", "Escribe muy bien y va fluido en la tarjeta gr\xE1fica."] : ram >= 12 ? ["Qwen3.5 9B", "qwen3.5:9b", v >= 8 ? "Cabe en la tarjeta gr\xE1fica: respuestas fluidas." : "Funciona con el procesador. Los textos largos tardan minutos."] : ram >= 6 ? ["Qwen3.5 4B", "qwen3.5:4b", "Cabe entero en el pendrive y corre en el navegador, sin instalar nada."] : ["Qwen3 0.6B (incluido)", "", "Poca memoria: qu\xE9date con el modelo incluido."];
+  return { ram: Math.round(os.totalmem() / 1074e6), nucleos: os.cpus().length, gpu, recomendado: m, tag, nota };
 }
-var pesoMax = () => Math.max(os.totalmem() / 1e9 * 0.5, (gpu?.vram || 0) * 0.9);
+var ocupa = (m) => m.motor === "ollama" ? m.gb * 1.1 + 0.4 + ajustes().contexto / 16384 * 0.8 : 1.6 + m.gb * 1.75, cabe = (m) => ocupa(m) <= Math.min(ajustes().limite, os.totalmem() / 1074e6 * 0.7);
 function elegir(l, a4 = ajustes().modelo) {
-  return l.find((m) => m.archivo === a4) || l.filter((m) => m.gb <= pesoMax()).pop() || l[0];
+  let c = l.filter(cabe);
+  return c.find((m) => m.archivo === a4) || c.pop();
 }
 var libre = () => new Promise((ok, mal) => {
   let s = net.createServer().on("error", mal).listen(0, "127.0.0.1", () => {
@@ -31446,7 +31447,7 @@ async function conOllama() {
 }
 var usaOllama = (u) => {
   let m = elegir(modelosOllama);
-  return pon({ fase: "listo", tipo: "ollama", url: u, modelo: m.archivo, detalle: "", ligero: m.gb < 1.2 }), !0;
+  return m ? (pon({ fase: "listo", tipo: "ollama", url: u, modelo: m.archivo, detalle: "", ligero: m.gb < 1.2 }), !0) : !1;
 };
 function lanza(bin, args, env = {}) {
   let h = { vivo: !0, err: "" }, p;
@@ -31488,7 +31489,7 @@ function conNavegador() {
   return m ? (pon({ fase: "cargando", tipo: "navegador", url: "", modelo: m.archivo, ligero: m.gb < 1.2, detalle: "Cargando la IA dentro del navegador. Deja esta pesta\xF1a abierta\u2026" }), !0) : !1;
 }
 var navegador = {
-  config: () => ({ activo: estado.tipo === "navegador", modelo: estado.modelo, contexto: Math.min(8192, ajustes().contexto) }),
+  config: () => ({ activo: estado.tipo === "navegador", modelo: estado.modelo, grafica: ajustes().grafica, contexto: Math.min(8192, ajustes().contexto) }),
   siguiente: (mod) => (visto = Date.now(), estado.tipo !== "navegador" || mod !== estado.modelo ? { cambia: !0 } : (estado.fase === "cargando" && pon({ fase: "listo", detalle: "" }), cola.length ? cola.shift() : new Promise((r) => {
     let t = setTimeout(() => {
       esperan = esperan.filter((x2) => x2 !== f), r(null);
@@ -31498,7 +31499,7 @@ var navegador = {
     esperan.push(f);
   }))),
   estado: (b) => {
-    visto = Date.now(), estado.tipo === "navegador" && pon(b.listo ? { fase: "listo", detalle: "" } : b.error ? { fase: "error", detalle: "La IA del navegador no ha podido cargar: " + String(b.error).slice(0, 200) } : { fase: "cargando", detalle: b.detalle });
+    visto = Date.now(), estado.tipo === "navegador" && pon(b.listo ? { fase: "listo", detalle: "", gpu: !!b.gpu } : b.error ? { fase: "error", detalle: "La IA del navegador no ha podido cargar: " + String(b.error).slice(0, 200) } : { fase: "cargando", detalle: b.detalle });
   },
   llega: (id, b) => {
     visto = Date.now();
@@ -45842,7 +45843,7 @@ ruta("GET", "/api/estado", () => ({
   voz: !!(buscarBin("whisper-cli") && modeloVoz()),
   ffmpeg: !!buscarBin("ffmpeg"),
   ajustes: ajustes(),
-  modelos: [...modelos(), ...modelosOllama],
+  modelos: [...modelos(), ...modelosOllama].map((m) => ({ ...m, usa: +ocupa(m).toFixed(1), cabe: cabe(m) })),
   equipo: hw,
   cuenta: { fuentes: uno("select count(*) n from fuentes").n, conceptos: uno("select count(*) n from conceptos").n, reglas: uno("select count(*) n from reglas").n, pendientes: uno("select count(*) n from propuestas where estado='pendiente' and tipo<>'regla'").n },
   entrada: fs6.readdirSync(ENTRADA).filter((f) => admite(f) && !/^LEEME/i.test(f)).slice(0, 200),

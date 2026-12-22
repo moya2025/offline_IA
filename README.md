@@ -28,11 +28,13 @@ No instala nada, no pide permisos de administrador y no incluye ningún otro eje
 | IA | Tamaño | Memoria | Para qué |
 |---|---|---|---|
 | Qwen3 0.6B, **incluida** | 0,4 GB | 4 GB | Resumir fichas, buscar, ideas sueltas. Escribe flojo |
-| Qwen3.5 4B, en el navegador | 3 GB | 8 GB | Borradores |
+| **Qwen3.5 4B, en el navegador (recomendada)** | 3 GB | Usa unos 6,5 GB | Borradores. Todo en el pendrive |
 | Qwen3.5 9B, con Ollama | 6 GB | 16 GB o NVIDIA de 8 GB | Escribir un TFG en serio |
 | Qwen3.5 27B, con Ollama | 17 GB | NVIDIA de 24 GB | La mejor calidad |
 
-**`MEJORAR_IA.bat`** mira tu ordenador, recomienda una y la descarga en el pendrive. Necesita internet solo ese rato. Para usar NVIDIA hay que instalar [Ollama](https://ollama.com/download) en el ordenador.
+**`MEJORAR_IA.bat`** mira tu ordenador, recomienda una y la descarga en el pendrive. Necesita internet solo ese rato. La opción 1 lo deja todo en el pendrive y usa la tarjeta gráfica a través del navegador, sea NVIDIA, AMD o Intel. Solo los modelos de 9B y 27B necesitan [Ollama](https://ollama.com/download) instalado en el ordenador.
+
+**Límite de memoria:** Pluma viene con un máximo de 8 GB y no carga modelos que, por su tamaño, lo superen. Es una estimación previa, no un tope del sistema. Se cambia en Ajustes, donde también se puede desactivar la tarjeta gráfica.
 
 NVIDIA no es la memoria de la IA: solo acelera los cálculos. Lo que Pluma aprende está en la carpeta `datos`.
 

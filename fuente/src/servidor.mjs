@@ -4,7 +4,7 @@ import { leer, trocear, ocr, cerrarOcr, transcribir, admite, FORMATOS, buscarBin
 import { ESTILOS, componer, referencia, claveLibre, clavesEn, biblioteca } from './citas.mjs';
 import { heuristico, ESQUEMA, deTripletas, yaConocidos, guardarMapa, mapaGlobal } from './mapa.mjs';
 import { medir, fragmentos, guia, comparar } from './estilo.mjs'; import { revisar } from './revision.mjs';
-import { estado as motor, arrancar, parar, modelos, modelosOllama, hardware, contexto, navegador, hablar, enJson, SinMotor, previstos, compactar } from './ia.mjs';
+import { estado as motor, arrancar, parar, modelos, modelosOllama, hardware, cabe, ocupa, contexto, navegador, hablar, enJson, SinMotor, previstos, compactar } from './ia.mjs';
 import { FORMATOS_DOC, enWord, enMarkdown, unir, rutaImagen } from './exportar.mjs';
 
 const AQUI = import.meta.dirname, PUERTO = +process.env.PLUMA_PUERTO || 7788, TMP = path.join(DATOS, 'temporal'), ENTRADA = path.join(RAIZ, 'ENTRADA'), J = JSON.parse;
@@ -98,7 +98,7 @@ const R = []; const ruta = (m, p, f) => R.push([m, new RegExp('^' + p.replace(/:
 const flujo = async (q, s, f) => { s.writeHead(200, { 'content-type': 'application/x-ndjson; charset=utf-8', 'cache-control': 'no-store', 'x-accel-buffering': 'no' }); const ac = new AbortController(); s.on('close', () => { if (!s.writableEnded) ac.abort(); }); const env = (tipo, dato) => { if (!s.destroyed) s.write(JSON.stringify({ tipo, dato }) + '\n'); }; try { await f(env, ac.signal); } catch (e) { if (!ac.signal.aborted) { if (!(e instanceof SinMotor)) console.error(e.message); env('error', { mensaje: e.message, sinMotor: e instanceof SinMotor }); } } if (!s.destroyed) s.end(); };
 
 ruta('GET', '/api/estado', () => ({
-  motor: { ...motor, url: undefined }, voz: !!(buscarBin('whisper-cli') && modeloVoz()), ffmpeg: !!buscarBin('ffmpeg'), ajustes: ajustes(), modelos: [...modelos(), ...modelosOllama], equipo: hw,
+  motor: { ...motor, url: undefined }, voz: !!(buscarBin('whisper-cli') && modeloVoz()), ffmpeg: !!buscarBin('ffmpeg'), ajustes: ajustes(), modelos: [...modelos(), ...modelosOllama].map(m => ({ ...m, usa: +ocupa(m).toFixed(1), cabe: cabe(m) })), equipo: hw,
   cuenta: { fuentes: uno('select count(*) n from fuentes').n, conceptos: uno('select count(*) n from conceptos').n, reglas: uno('select count(*) n from reglas').n, pendientes: uno("select count(*) n from propuestas where estado='pendiente' and tipo<>'regla'").n },
   entrada: fs.readdirSync(ENTRADA).filter(f => admite(f) && !/^LEEME/i.test(f)).slice(0, 200), skills: skills().map(({ cuerpo, ...x }) => x), normas: Object.entries(ESTILOS).map(([k, v]) => [k, v.nombre]), formatos: Object.entries(FORMATOS_DOC).map(([k, v]) => [k, v.nombre]), admite: FORMATOS, perfiles: todo('select id,nombre from perfiles order by nombre'), corpus: listaCorpus()
 }));
