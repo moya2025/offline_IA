@@ -9,4 +9,4 @@ Proyecto de innovación para Primaria que trata la cultura visual y al alumno co
 
 Hasta dónde se ha leído: Título e índice. Falta el autor.
 
-Para qué sirve (valoración de Pluma, no de la fuente): Puente actual entre el Pop (arte y consumo) y las redes sociales.
+Para qué sirve (valoración propia, no de la fuente): Puente actual entre el Pop (arte y consumo) y las redes sociales.

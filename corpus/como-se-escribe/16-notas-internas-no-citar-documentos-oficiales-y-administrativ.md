@@ -15,4 +15,4 @@ Manda siempre la guía de tu universidad. Esto es la práctica habitual.
 - Convocatoria: órgano, día, hora, lugar, orden del día y firma.
 - Autorización de imagen: centro, actividad, uso, soportes, plazo, cómo retirarla, datos del menor y firma de los tutores legales.
 
-Estilo: frases cortas, tercera persona, sin fórmulas antiguas. Un asunto por documento. Pluma prepara el borrador: solo tiene valor cuando lo firma y presenta quien corresponde. No imites membretes, sellos ni firmas ajenos.
+Estilo: frases cortas, tercera persona, sin fórmulas antiguas. Un asunto por documento. El programa prepara el borrador: solo tiene valor cuando lo firma y presenta quien corresponde. No imites membretes, sellos ni firmas ajenos.

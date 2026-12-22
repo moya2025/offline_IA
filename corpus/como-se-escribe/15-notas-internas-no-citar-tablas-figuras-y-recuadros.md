@@ -17,7 +17,7 @@ Si es tuya: «Nota. Elaboración propia». Si la adaptas: «Nota. Adaptado de Ga
 
 Sirven para una definición, una idea clave, un caso o una consigna de clase. Uno por apartado como mucho, con título, de 40 a 90 palabras, y sin meter dentro lo esencial del argumento.
 
-## En Pluma
+## En el programa
 
 - Tabla: una línea «Tabla: Título», la tabla y una línea «Nota: …».
 - Figura: Insertar > Figura con imagen.

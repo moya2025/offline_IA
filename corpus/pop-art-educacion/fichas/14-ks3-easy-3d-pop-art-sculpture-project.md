@@ -9,4 +9,4 @@ Proyecto de escultura en 3D para la primera etapa de Secundaria inglesa, inspira
 
 Hasta dónde se ha leído: Entrada del blog, vista en el buscador.
 
-Para qué sirve (valoración de Pluma, no de la fuente): Alternativa al retrato en serie: volumen y proceso en cuaderno.
+Para qué sirve (valoración propia, no de la fuente): Alternativa al retrato en serie: volumen y proceso en cuaderno.

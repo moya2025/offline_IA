@@ -9,4 +9,4 @@ Tesis que relaciona educación artística y desarrollo humano. Dedica apartados 
 
 Hasta dónde se ha leído: Portada e índice. Directora: María de los Ángeles López Fernández Cao.
 
-Para qué sirve (valoración de Pluma, no de la fuente): Marco general sobre para qué sirve la educación artística.
+Para qué sirve (valoración propia, no de la fuente): Marco general sobre para qué sirve la educación artística.

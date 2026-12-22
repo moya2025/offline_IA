@@ -9,4 +9,4 @@ Una docente universitaria de artes visuales introduce Adobe Aero y Merge Cube en
 
 Hasta dónde se ha leído: Resumen de la editorial. Falta el nombre completo.
 
-Para qué sirve (valoración de Pluma, no de la fuente): Base para una propuesta de Pop Art con realidad aumentada.
+Para qué sirve (valoración propia, no de la fuente): Base para una propuesta de Pop Art con realidad aumentada.

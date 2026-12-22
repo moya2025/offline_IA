@@ -9,4 +9,4 @@ Plan para alumnado de 13 a 14 años con la pregunta de cómo puede el arte refle
 
 Hasta dónde se ha leído: Descripción del plan. Falta el autor.
 
-Para qué sirve (valoración de Pluma, no de la fuente): Ejemplo de temporalización. Es un plan de aula, no una investigación.
+Para qué sirve (valoración propia, no de la fuente): Ejemplo de temporalización. Es un plan de aula, no una investigación.

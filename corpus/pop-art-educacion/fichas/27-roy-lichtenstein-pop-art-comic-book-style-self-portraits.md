@@ -9,4 +9,4 @@ El alumnado conoce a Lichtenstein y su relación con el cómic, conversa sobre s
 
 Hasta dónde se ha leído: Plan visto en el buscador. El año sale del nombre del archivo.
 
-Para qué sirve (valoración de Pluma, no de la fuente): Actividad de una sesión para Primaria.
+Para qué sirve (valoración propia, no de la fuente): Actividad de una sesión para Primaria.

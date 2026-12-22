@@ -2,11 +2,12 @@
 import { DatabaseSync } from 'node:sqlite';
 import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto';
 
-export const RAIZ = process.env.PLUMA_RAIZ || path.resolve(import.meta.dirname, '..');
-export const DATOS = process.env.PLUMA_DATOS || path.join(RAIZ, 'datos');
+export const RAIZ = process.env.IA_RAIZ || path.resolve(import.meta.dirname, '..');
+export const DATOS = process.env.IA_DATOS || path.join(RAIZ, 'datos');
 for (const d of ['', 'originales', 'copias', 'temporal']) fs.mkdirSync(path.join(DATOS, d), { recursive: true });
 
-export const db = new DatabaseSync(path.join(DATOS, 'pluma.sqlite'));
+const BD = path.join(DATOS, 'datos.sqlite'); if (!fs.existsSync(BD) && fs.existsSync(path.join(DATOS, 'pluma.sqlite'))) fs.renameSync(path.join(DATOS, 'pluma.sqlite'), BD);
+export const db = new DatabaseSync(BD);
 db.exec(`PRAGMA journal_mode=TRUNCATE; PRAGMA foreign_keys=ON; PRAGMA synchronous=FULL;
 create table if not exists chats(id text primary key, titulo text, creado text, tocado text, resumen text default '', hasta integer default 0, compactado integer default 0);
 create table if not exists mensajes(id integer primary key, chat text references chats on delete cascade, rol text, texto text, meta text default '{}', creado text);
@@ -24,6 +25,7 @@ create table if not exists documentos(id text primary key, titulo text, datos te
 create table if not exists versiones(id integer primary key, doc text references documentos on delete cascade, datos text, motivo text, creado text);
 create table if not exists registro(id integer primary key, doc text references documentos on delete cascade, origen text, accion text, detalle text, palabras integer, creado text);
 create table if not exists reglas(id text primary key, texto text, confianza real, veces integer default 1, creado text);
+create table if not exists conexiones(id integer primary key, fecha text, host text, que text, ok integer);
 create table if not exists ajustes(clave text primary key, valor text);`);
 
 export const ahora = () => new Date().toISOString();
@@ -36,8 +38,8 @@ export const sinTildes = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
 export const norma = s => sinTildes(s.toLowerCase()).replace(/[^a-z0-9ñ ]+/g, ' ').replace(/\s+/g, ' ').trim();
 export const contarPalabras = t => (t.match(/[\p{L}\p{N}]+/gu) || []).length;
 
-const POR_DEFECTO = { contexto: 16384, hilos: 0, temperatura: 0.7, motorUrl: '', motor: 'auto', limite: 8, grafica: true, modo: 'local', modelo: '', modeloVoz: '', biblioteca: true, idioma: 'es' };
-export const ajustes = () => { const o = { ...POR_DEFECTO }; for (const r of todo('select * from ajustes')) o[r.clave] = JSON.parse(r.valor); return o; };
+const POR_DEFECTO = { contexto: 16384, hilos: 0, temperatura: 0.7, motorUrl: '', motor: 'auto', limite: 0, grafica: true, modo: 'pin', velocidad: 'rapida', tema: {}, nombre: 'IA Offline', modelo: '', modeloVoz: '', biblioteca: true, idioma: 'es' };
+export const ajustes = () => { const o = { ...POR_DEFECTO }; for (const r of todo('select * from ajustes')) o[r.clave] = JSON.parse(r.valor); if (o.modo === 'investiga') o.modo = 'pin'; return o; };
 export const ponAjuste = (k, v) => { if (k in POR_DEFECTO) hacer('insert into ajustes values(?,?) on conflict(clave) do update set valor=excluded.valor', k, JSON.stringify(v)); };
 
 export const VACIAS = new Set(`a al algo algun alguna algunas alguno algunos ante antes aqui asi aun aunque bajo bien cada casi como con contra cual cuales cuando cuanto de del desde donde dos durante e el ella ellas ellos en entre era eran es esa esas ese eso esos esta estaba estado estan estar estas este esto estos etc fue fueron gran ha haber habia han hasta hay he hecho incluso la las le les lo los mas me mediante medio menos mi mientras mis mismo misma mucha muchas mucho muchos muy nada ni no nos nosotros nuestra nuestro o os otra otras otro otros para parte pero poco por porque pues que quien quienes se sea sean segun ser si sido siempre siendo sin sino sobre solo son su sus tal tales tambien tan tanto te tiene tienen toda todas todo todos tras tu tus un una unas uno unos usted va vez y ya yo podemos puede pueden debe deben forma manera dentro ademas embargo cabe tipo partir través traves
@@ -58,3 +60,8 @@ export function buscar(consulta, n = 6, fuentes = null) {
   for (const r of filas) { cuenta[r.fuente] = (cuenta[r.fuente] || 0) + 1; if (cuenta[r.fuente] <= 3) sal.push(r); if (sal.length >= n) break; }
   return sal;
 }
+
+// ¿La biblioteca cubre lo que se pregunta? Parte de las palabras importantes que aparecen en lo encontrado.
+export function cobertura(consulta, filas) { const p = [...new Set(norma(consulta).split(' ').filter(w => w.length > 3 && !VACIAS.has(w)))]; if (!p.length) return 1; const t = ' ' + filas.map(f => norma(f.titulo + ' ' + f.texto)).join(' '); return p.filter(w => t.includes(' ' + w.slice(0, Math.max(4, w.length - 2)))).length / p.length; }
+// Se queda con las frases del fragmento que tienen que ver con la pregunta: menos que leer, respuesta más rápida.
+export function recorta(texto, consulta, max) { if (texto.length <= max) return texto; const p = norma(consulta).split(' ').filter(w => w.length > 3 && !VACIAS.has(w)).map(w => w.slice(0, Math.max(4, w.length - 2))), fr = texto.match(/[^.!?\n]+[.!?\n]*\s*/g) || [texto], pt = fr.map((f, i) => { const n = ' ' + norma(f); return { i, f, v: p.reduce((a, w) => a + (n.includes(' ' + w) ? 1 : 0), 0) - (/^#|hasta dónde se ha leído/i.test(f.trim()) ? 2 : 0) - i * .02 }; }).sort((a, b) => b.v - a.v), sel = []; let n = 0; for (const x of pt) { if (n && n + x.f.length > max) continue; sel.push(x); n += x.f.length; if (n > max * .9) break; } return sel.sort((a, b) => a.i - b.i).map(x => x.f.trim()).join(' ').slice(0, max); }

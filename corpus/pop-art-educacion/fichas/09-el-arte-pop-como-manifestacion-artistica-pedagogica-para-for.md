@@ -9,4 +9,4 @@ Trabajo de posgrado colombiano. Aplica actividades de arte pop con Pixton, Canva
 
 Hasta dónde se ha leído: Resumen del repositorio. Falta el autor.
 
-Para qué sirve (valoración de Pluma, no de la fuente): El trabajo de posgrado más directo sobre Pop Art en Secundaria de esta selección. Une arte pop y herramientas digitales.
+Para qué sirve (valoración propia, no de la fuente): El trabajo de posgrado más directo sobre Pop Art en Secundaria de esta selección. Une arte pop y herramientas digitales.

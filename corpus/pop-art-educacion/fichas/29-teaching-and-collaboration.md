@@ -9,4 +9,4 @@ Corita Kent dio clase en Primaria y desde 1947 en el Immaculate Heart College de
 
 Hasta dónde se ha leído: Página del museo.
 
-Para qué sirve (valoración de Pluma, no de la fuente): La gran referencia de una artista pop que fue, ante todo, profesora.
+Para qué sirve (valoración propia, no de la fuente): La gran referencia de una artista pop que fue, ante todo, profesora.

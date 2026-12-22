@@ -9,4 +9,4 @@ Artículo de una docente que comparte la práctica y los resultados de una metod
 
 Hasta dónde se ha leído: Resumen en Dialnet.
 
-Para qué sirve (valoración de Pluma, no de la fuente): Es la referencia en español más directa sobre Pop Art en Primaria. Conviene conseguir el texto completo.
+Para qué sirve (valoración propia, no de la fuente): Es la referencia en español más directa sobre Pop Art en Primaria. Conviene conseguir el texto completo.

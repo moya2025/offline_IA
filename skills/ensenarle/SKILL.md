@@ -1,5 +1,5 @@
 ---
-name: ensenar-a-pluma
+name: ensenarle
 description: Explica cómo enseñarle material, corregirla y crear skills nuevas.
 activar: enseñarte,aprende esto,crear una skill,nueva skill,como te enseño,que has aprendido
 ---

@@ -9,4 +9,4 @@ Describe un proyecto con estudiantes que parte de Lichtenstein y Warhol para ana
 
 Hasta dónde se ha leído: Fragmentos vistos en el buscador. Faltan autores, año y publicación.
 
-Para qué sirve (valoración de Pluma, no de la fuente): Iniciativa renovadora: actualiza el Pop con las redes como objeto de consumo.
+Para qué sirve (valoración propia, no de la fuente): Iniciativa renovadora: actualiza el Pop con las redes como objeto de consumo.

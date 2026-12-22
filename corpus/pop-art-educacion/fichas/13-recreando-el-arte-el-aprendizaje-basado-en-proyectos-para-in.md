@@ -9,4 +9,4 @@ Proyecto de innovación con ABP para introducir la Historia del Arte en 4.º de 
 
 Hasta dónde se ha leído: Portada e índice. Falta el año.
 
-Para qué sirve (valoración de Pluma, no de la fuente): Base metodológica para un proyecto de Pop en 4.º de ESO.
+Para qué sirve (valoración propia, no de la fuente): Base metodológica para un proyecto de Pop en 4.º de ESO.

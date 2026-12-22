@@ -9,4 +9,4 @@ Lección que presenta el Pop Art de Warhol y la serigrafía. Trabaja cómo y por
 
 Hasta dónde se ha leído: Primer párrafo del documento. El año sale de la dirección del archivo.
 
-Para qué sirve (valoración de Pluma, no de la fuente): Lección concreta para adaptar a Secundaria.
+Para qué sirve (valoración propia, no de la fuente): Lección concreta para adaptar a Secundaria.

@@ -9,4 +9,4 @@ Estudio de caso en museos y galerías de Buenos Aires con niños de 4 a 12 años
 
 Hasta dónde se ha leído: Resumen del repositorio. Falta el año.
 
-Para qué sirve (valoración de Pluma, no de la fuente): Respalda las visitas y el trabajo con artistas en Infantil y Primaria.
+Para qué sirve (valoración propia, no de la fuente): Respalda las visitas y el trabajo con artistas en Infantil y Primaria.

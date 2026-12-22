@@ -9,4 +9,4 @@ Investiga el discurso estético del Pop Art y cómo aparece en las obras del alu
 
 Hasta dónde se ha leído: Resumen del repositorio. Faltan el año y la revista.
 
-Para qué sirve (valoración de Pluma, no de la fuente): Pocos trabajos miran el Pop en la formación de docentes. Este es uno.
+Para qué sirve (valoración propia, no de la fuente): Pocos trabajos miran el Pop en la formación de docentes. Este es uno.

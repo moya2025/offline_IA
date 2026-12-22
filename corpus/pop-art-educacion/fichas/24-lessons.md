@@ -9,4 +9,4 @@ Archivo gratuito e interdisciplinar de lecciones, presentaciones y actividades s
 
 Hasta dónde se ha leído: Página de recursos.
 
-Para qué sirve (valoración de Pluma, no de la fuente): Punto de partida para materiales de aula. Está en inglés.
+Para qué sirve (valoración propia, no de la fuente): Punto de partida para materiales de aula. Está en inglés.

@@ -9,4 +9,4 @@ Estudio con grupo de control: 200 escolares (87 niños y 113 niñas), 100 de pri
 
 Hasta dónde se ha leído: Página completa del artículo, leída mediante resumen automático. Licencia CC BY.
 
-Para qué sirve (valoración de Pluma, no de la fuente): La prueba cuantitativa más sólida de esta selección: la exposición guiada al arte moderno cambia la preferencia de los niños.
+Para qué sirve (valoración propia, no de la fuente): La prueba cuantitativa más sólida de esta selección: la exposición guiada al arte moderno cambia la preferencia de los niños.

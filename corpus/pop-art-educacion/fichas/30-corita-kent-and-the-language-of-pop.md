@@ -9,4 +9,4 @@ Reclama el lugar de Corita Kent en el Pop. Explica que quedó fuera de las galer
 
 Hasta dónde se ha leído: Fragmentos del ensayo del catálogo.
 
-Para qué sirve (valoración de Pluma, no de la fuente): Apoya un enfoque de género: quién entra en el relato del Pop y quién no.
+Para qué sirve (valoración propia, no de la fuente): Apoya un enfoque de género: quién entra en el relato del Pop y quién no.

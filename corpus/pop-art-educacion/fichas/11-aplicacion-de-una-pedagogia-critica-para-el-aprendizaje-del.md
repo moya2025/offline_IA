@@ -9,4 +9,4 @@ Propuesta didáctica de Secundaria que usa la crítica de arte como hilo conduct
 
 Hasta dónde se ha leído: Fragmentos vistos en el buscador. Faltan autor y año, y conviene confirmar el título.
 
-Para qué sirve (valoración de Pluma, no de la fuente): Sitúa el Pop dentro de una pedagogía crítica, no como técnica plástica.
+Para qué sirve (valoración propia, no de la fuente): Sitúa el Pop dentro de una pedagogía crítica, no como técnica plástica.

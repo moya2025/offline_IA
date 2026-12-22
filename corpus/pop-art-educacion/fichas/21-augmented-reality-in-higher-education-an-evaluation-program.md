@@ -9,4 +9,4 @@ Evalúa con encuesta el uso de realidad aumentada en la formación inicial de do
 
 Hasta dónde se ha leído: Resumen. Faltan los autores. No trata de arte.
 
-Para qué sirve (valoración de Pluma, no de la fuente): Aviso útil: la tecnología necesita docentes formados y recursos.
+Para qué sirve (valoración propia, no de la fuente): Aviso útil: la tecnología necesita docentes formados y recursos.

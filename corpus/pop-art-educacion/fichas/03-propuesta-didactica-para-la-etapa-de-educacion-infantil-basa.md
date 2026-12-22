@@ -9,4 +9,4 @@ Lleva el arte pop al aula de Infantil. Sus objetivos incluyen elaborar y desarro
 
 Hasta dónde se ha leído: Ficha del repositorio y objetivos vistos en el buscador. Tutor: Miguel Díez Pérez.
 
-Para qué sirve (valoración de Pluma, no de la fuente): Sirve para comparar cómo cambia la misma propuesta entre Infantil y Primaria.
+Para qué sirve (valoración propia, no de la fuente): Sirve para comparar cómo cambia la misma propuesta entre Infantil y Primaria.

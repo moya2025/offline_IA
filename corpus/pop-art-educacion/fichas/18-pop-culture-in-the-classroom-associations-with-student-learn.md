@@ -9,4 +9,4 @@ Estudio cuasiexperimental sobre incluir cultura pop en asignaturas universitaria
 
 Hasta dónde se ha leído: Resumen en PubMed Central. Faltan los autores. Trata de cultura pop en general, no de Pop Art.
 
-Para qué sirve (valoración de Pluma, no de la fuente): Respalda con datos el uso de cultura popular en la universidad.
+Para qué sirve (valoración propia, no de la fuente): Respalda con datos el uso de cultura popular en la universidad.

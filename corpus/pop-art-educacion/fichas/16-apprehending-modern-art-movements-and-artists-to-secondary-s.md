@@ -9,4 +9,4 @@ Estudia si un cuaderno desplegable (pop-up) sobre tres movimientos modernos y tr
 
 Hasta dónde se ha leído: Resumen de la revista. La etapa turca «ortaokul» no coincide del todo con Primaria ni con la ESO.
 
-Para qué sirve (valoración de Pluma, no de la fuente): Idea de material: libro desplegable sobre el Pop Art.
+Para qué sirve (valoración propia, no de la fuente): Idea de material: libro desplegable sobre el Pop Art.

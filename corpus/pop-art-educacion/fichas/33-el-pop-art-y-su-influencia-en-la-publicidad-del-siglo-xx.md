@@ -9,4 +9,4 @@ Analiza la época y la sociedad de consumo del Pop, la figura de Warhol y la efi
 
 Hasta dónde se ha leído: Fragmentos. Faltan autor y año, y el título puede estar cortado. Es un trabajo de publicidad, no de educación.
 
-Para qué sirve (valoración de Pluma, no de la fuente): Sirve para la relación entre arte y publicidad en Bachillerato de Artes, FP y grados de comunicación.
+Para qué sirve (valoración propia, no de la fuente): Sirve para la relación entre arte y publicidad en Bachillerato de Artes, FP y grados de comunicación.

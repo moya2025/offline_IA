@@ -9,4 +9,4 @@ Tesis sobre el papel del profesorado de Educación Plástica y Visual ante los i
 
 Hasta dónde se ha leído: Portada e introducción. Director: Juan Carlos Arañó Gisbert.
 
-Para qué sirve (valoración de Pluma, no de la fuente): Apoyo teórico sobre el rol docente.
+Para qué sirve (valoración propia, no de la fuente): Apoyo teórico sobre el rol docente.

@@ -9,4 +9,4 @@ Lección sobre Pop Art y cultura de consumo con cuatro obras: Bed (Rauschenberg,
 
 Hasta dónde se ha leído: Guía completa, leída mediante resumen automático. El año sale de los créditos de imagen (2007).
 
-Para qué sirve (valoración de Pluma, no de la fuente): La secuencia mejor construida de esta selección: mirar, debatir y transformar.
+Para qué sirve (valoración propia, no de la fuente): La secuencia mejor construida de esta selección: mirar, debatir y transformar.

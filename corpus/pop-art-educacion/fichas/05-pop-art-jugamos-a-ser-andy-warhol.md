@@ -9,4 +9,4 @@ Unidad didáctica abierta para el tercer ciclo de Primaria. Forma parte de una s
 
 Hasta dónde se ha leído: Página índice de la unidad.
 
-Para qué sirve (valoración de Pluma, no de la fuente): Recurso de aula publicado por un portal educativo aragonés. Listo para adaptar.
+Para qué sirve (valoración propia, no de la fuente): Recurso de aula publicado por un portal educativo aragonés. Listo para adaptar.

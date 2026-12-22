@@ -9,4 +9,4 @@ Propone usar videojuegos y cine de animación como puente entre generaciones en 
 
 Hasta dónde se ha leído: Resumen. Es un artículo de reflexión.
 
-Para qué sirve (valoración de Pluma, no de la fuente): Prolonga la lógica del Pop hacia la cultura de masas actual.
+Para qué sirve (valoración propia, no de la fuente): Prolonga la lógica del Pop hacia la cultura de masas actual.

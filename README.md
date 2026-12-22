@@ -1,54 +1,92 @@
-# Pluma: tu IA sin internet, en un pendrive
+# IA Offline
 
-Chat, biblioteca, mapa conceptual y documentos con citas. **La IA viene dentro.** Se abre en el navegador, en `http://127.0.0.1:7788`, y nada sale del ordenador.
+Chat, biblioteca, mapa conceptual y documentos con citas, en un pendrive. **La IA viene dentro.** Se abre en el navegador, en `http://127.0.0.1:7788`, y trabaja sin internet.
+
+![Pantalla de inicio](capturas/inicio.png)
 
 ## Instalar
 
-1. Conecta un pendrive USB 3 de 16 GB o más, en formato **exFAT** o NTFS.
+1. Conecta un pendrive USB 3 de 32 GB o más, en formato **exFAT** o NTFS.
 2. Abre PowerShell y pega esto, cambiando `E:` por la letra de tu pendrive:
 
 ```powershell
-curl.exe -L "https://github.com/moya2025/offline_IA/archive/refs/heads/main.zip" -o "$env:TEMP\pluma.zip"
-tar.exe -xf "$env:TEMP\pluma.zip" -C E:\
+curl.exe -L "https://github.com/moya2025/offline_IA/archive/refs/heads/main.zip" -o "$env:TEMP\ia_offline.zip"
+tar.exe -xf "$env:TEMP\ia_offline.zip" -C E:\
 ```
 
 3. Entra en `E:\offline_IA-main` y haz doble clic en **`INICIAR.bat`**. Desde ahí ya no hace falta internet.
 
-La primera vez tarda un poco más, porque monta el modelo. Deja abiertas la ventana negra y la pestaña del navegador: la IA corre en esa pestaña.
+La primera vez tarda un poco más, porque monta el modelo. Deja abiertas la ventana negra y la pestaña del navegador: la IA incluida corre en esa pestaña.
 
-## Qué ejecuta en tu ordenador
+Si ya tenías una versión anterior, copia tu carpeta `datos` a la nueva: conserva chats, biblioteca y documentos.
 
-- `motor\node.exe`: Node.js 24.24.0, firmado por la OpenJS Foundation.
-- Tu Chrome o Edge, donde corre la IA (llama.cpp compilado a WebAssembly).
+## Elegir una IA más rápida
 
-No instala nada, no pide permisos de administrador y no incluye ningún otro ejecutable. Si Windows o tu empresa bloquean algo, no lo fuerces: consulta con quien administre el equipo.
+La incluida (Qwen3 0.6B) cabe en cualquier ordenador, pero escribe flojo. **`MEJORAR_IA.bat`** mira tu equipo y descarga otra en el pendrive. Lo más rápido es el modelo mayor que quepa **entero** en la tarjeta gráfica:
 
-## Elegir la IA
+| Tu tarjeta | IA | Cómo corre |
+|---|---|---|
+| AMD, Intel, o NVIDIA de menos de 6 GB | Qwen3.5 4B, 3 GB | En el navegador, sin instalar nada |
+| NVIDIA de 6 a 9 GB | Qwen3.5 4B, 3,5 GB | Con Ollama |
+| NVIDIA de 10 a 15 GB | Qwen3.5 9B, 7 GB | Con Ollama |
+| NVIDIA de 16 a 23 GB | gpt-oss 20B, 14 GB | Con Ollama |
+| NVIDIA de 24 GB o más | Qwen3.6 35B A3B, 21 a 24 GB | Con Ollama |
 
-| IA | Tamaño | Memoria | Para qué |
-|---|---|---|---|
-| Qwen3 0.6B, **incluida** | 0,4 GB | 4 GB | Resumir fichas, buscar, ideas sueltas. Escribe flojo |
-| **Qwen3.5 4B, en el navegador (recomendada)** | 3 GB | Usa unos 6,5 GB | Borradores. Todo en el pendrive |
-| Qwen3.5 9B, con Ollama | 6 GB | 16 GB o NVIDIA de 8 GB | Escribir un TFG en serio |
-| Qwen3.5 27B, con Ollama | 17 GB | NVIDIA de 24 GB | La mejor calidad |
+Con 32 GB de memoria puedes elegir también la de 35B aunque no quepa en la tarjeta: escribe mejor y va más lenta. [Ollama](https://ollama.com/download) se instala en el ordenador; los modelos se quedan en el pendrive.
 
-**`MEJORAR_IA.bat`** mira tu ordenador, recomienda una y la descarga en el pendrive. Necesita internet solo ese rato. La opción 1 lo deja todo en el pendrive y usa la tarjeta gráfica a través del navegador, sea NVIDIA, AMD o Intel. Solo los modelos de 9B y 27B necesitan [Ollama](https://ollama.com/download) instalado en el ordenador.
+En **Ajustes** eliges Rápida, Equilibrada o A fondo, y cuánta memoria puede usar. Cada respuesta dice cuánto ha tardado.
 
-**Límite de memoria:** Pluma viene con un máximo de 8 GB y no carga modelos que, por su tamaño, lo superen. Es una estimación previa, no un tope del sistema. Se cambia en Ajustes, donde también se puede desactivar la tarjeta gráfica.
+## Internet, cerrado con PIN
 
-NVIDIA no es la memoria de la IA: solo acelera los cálculos. Lo que Pluma aprende está en la carpeta `datos`.
+La IA no puede salir a internet. Si falta información, o si le pides que busque, te enseña **qué frase saldría y a qué webs**. Tú la cambias, eliges los sitios y escribes tu PIN.
+
+- Busca en Wikipedia, Crossref, DOAJ y ERIC. En ninguno más.
+- Cada búsqueda pide el PIN. Tras cinco fallos se bloquea cinco minutos.
+- Ves los resultados y marcas cuáles guardar. Lo demás no se guarda.
+- En la pantalla Internet queda apuntado todo lo que ha salido.
+- `MEJORAR_IA.bat` y `AMPLIAR_CORPUS.bat` también preguntan antes de conectarse.
+
+El PIN evita salidas sin tu permiso. No cifra el pendrive.
+
+## Encargos en MD
+
+Suelta en el chat un archivo MD con lo que quieres. También vale Word, PDF o texto.
+
+```markdown
+---
+encargo: analizar, mejorar
+titulo: El arte pop en 5.º
+buscar: arte pop educación primaria
+---
+
+# Qué quiero
+
+Revisa si los objetivos encajan con las actividades y acorta las frases largas.
+
+# Material
+
+(aquí el texto)
+```
+
+Tareas: `analizar`, `mejorar`, `aprender`, `buscar` y `documento`. Siempre te pregunta antes de empezar. En `mejorar` ves el antes y el después de cada parte y aceptas una a una. La plantilla se descarga desde el inicio.
+
+## Personalizar
+
+Nombre, logo, saludo, color, fondo, claro u oscuro, letra, tamaño, esquinas y espacio. Hay seis diseños listos y se ve el resultado al momento. Puedes guardar tu diseño en un archivo y cargarlo en otro pendrive.
+
+![Personalizar](capturas/personalizar.png)
 
 ## Cinco modos
 
 | Modo | Internet | IA |
 |---|---|---|
-| 1. Manual | No | Ninguna: plantillas, citas, biblioteca y revisión |
-| 2. IA local | No | La del pendrive |
-| 3. Investigar en la web | Sí, abres tú las páginas | La del pendrive |
-| 4. Otra IA, a mano | La que uses tú | Pluma prepara el texto, tú lo copias y pegas la respuesta |
-| 5. Híbrido | Selectivo | Las dos, con tu permiso |
+| IA local e internet con PIN | Solo con tu permiso | La del pendrive |
+| IA local, sin internet | No | La del pendrive |
+| Sin IA | No | Ninguna: plantillas, citas, biblioteca y revisión |
+| IA local y otra IA a mano | La que uses tú | Prepara el texto, tú lo copias y pegas la respuesta |
+| Todo, siempre con tu permiso | Solo con tu permiso | Las dos |
 
-Pluma nunca envía nada a otra IA por su cuenta.
+Nunca envía nada a otra IA por su cuenta.
 
 ## Lo que ya sabe
 
@@ -79,15 +117,23 @@ Comprueba en el BOE que cada ley sigue vigente y añade el decreto de tu comunid
 - El pendrive no va cifrado. Haz copias de `datos` y no la subas a GitHub.
 - El dictado y la transcripción de audio y vídeo no vienen incluidos.
 
+## Qué ejecuta en tu ordenador
+
+- `motor\node.exe`: Node.js 24.24.0, firmado por la OpenJS Foundation.
+- Tu Chrome o Edge, donde corre la IA incluida (llama.cpp compilado a WebAssembly).
+
+No instala nada, no pide permisos de administrador y no incluye ningún otro ejecutable. Si Windows o tu empresa bloquean algo, no lo fuerces: consulta con quien administre el equipo.
+
 ## Si algo falla
 
 | Síntoma | Solución |
 |---|---|
-| La IA no contesta | Deja abierta la pestaña de Pluma y no la minimices mucho rato |
-| Va lenta | Cierra otros programas, o usa Ollama con NVIDIA |
+| La IA no contesta | Deja abierta la pestaña y no la minimices mucho rato |
+| Va lenta | Ajustes > Rápida, o descarga con `MEJORAR_IA.bat` la que quepa en tu tarjeta |
 | El navegador no carga la IA | Actualiza Chrome o Edge |
 | No aparece la página | Escribe `http://127.0.0.1:7788` en el navegador |
+| Has olvidado el PIN | Cierra el programa y borra `datos\pin.json` |
 
 ## Código y licencias
 
-El código está en `fuente` y se compila con `construir.sh`. Node.js, llama.cpp, wllama, docx, marked, JSZip y word-extractor: MIT. pdf.js, Tesseract y Qwen: Apache 2.0. mammoth: BSD. citeproc-js: CPAL o AGPL. Estilos CSL: CC BY-SA 3.0. Si vas a distribuir o vender Pluma, revisa antes las de citeproc-js y CSL.
+El código está en `fuente` y se compila con `construir.sh`. Node.js, llama.cpp, wllama, docx, marked, JSZip y word-extractor: MIT. pdf.js, Tesseract y Qwen: Apache 2.0. mammoth: BSD. Letras Archivo, Atkinson, Bricolage, Literata y Nunito: OFL. citeproc-js: CPAL o AGPL. Estilos CSL: CC BY-SA 3.0. Si vas a distribuirlo o venderlo, revisa antes las de citeproc-js y CSL.

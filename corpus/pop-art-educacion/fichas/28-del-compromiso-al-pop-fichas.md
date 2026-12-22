@@ -9,4 +9,4 @@ Fichas didácticas sobre el paso del arte comprometido al Pop en España. Sitúa
 
 Hasta dónde se ha leído: Fragmentos de las fichas. Falta el año.
 
-Para qué sirve (valoración de Pluma, no de la fuente): Permite enseñar el Pop español, no solo el estadounidense.
+Para qué sirve (valoración propia, no de la fuente): Permite enseñar el Pop español, no solo el estadounidense.

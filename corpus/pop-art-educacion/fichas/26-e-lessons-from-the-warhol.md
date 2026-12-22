@@ -9,4 +9,4 @@ Cuenta la creación del portal educativo del Museo Warhol tras casi una década 
 
 Hasta dónde se ha leído: Artículo, visto en parte. Falta la firma.
 
-Para qué sirve (valoración de Pluma, no de la fuente): Argumento sobre el papel del docente: adaptar, no ejecutar.
+Para qué sirve (valoración propia, no de la fuente): Argumento sobre el papel del docente: adaptar, no ejecutar.

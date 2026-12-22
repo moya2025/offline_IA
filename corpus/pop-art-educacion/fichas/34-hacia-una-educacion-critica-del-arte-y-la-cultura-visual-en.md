@@ -9,4 +9,4 @@ Tesis sobre cómo debería ser el currículo de Secundaria para educar de forma 
 
 Hasta dónde se ha leído: Ficha del repositorio (588 páginas).
 
-Para qué sirve (valoración de Pluma, no de la fuente): Marco teórico de cultura visual para trabajos sobre Pop en Secundaria.
+Para qué sirve (valoración propia, no de la fuente): Marco teórico de cultura visual para trabajos sobre Pop en Secundaria.

@@ -22,6 +22,6 @@ Se titula Referencias, en página nueva, por orden alfabético, con sangría fra
 
 ## Leyes españolas
 
-Nombre, número y fecha de la norma, y título. Boletín Oficial del Estado en cursiva, número, fecha y enlace. En el texto basta (Real Decreto 157/2022). Pluma lo hace así con las leyes de esta biblioteca. Las guías de las universidades no coinciden en todos los detalles.
+Nombre, número y fecha de la norma, y título. Boletín Oficial del Estado en cursiva, número, fecha y enlace. En el texto basta (Real Decreto 157/2022). El programa lo hace así con las leyes de esta biblioteca. Las guías de las universidades no coinciden en todos los detalles.
 
-En Pluma se escribe [@clave, p. 15] y la lista se crea sola.
+En el programa se escribe [@clave, p. 15] y la lista se crea sola.

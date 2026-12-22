@@ -9,4 +9,4 @@ Lección basada en los retratos en serie de Warhol. La clase conversa sobre las 
 
 Hasta dónde se ha leído: Resumen en ERIC. El resumen no indica el curso.
 
-Para qué sirve (valoración de Pluma, no de la fuente): Buen ejemplo de unir conversación crítica y creación.
+Para qué sirve (valoración propia, no de la fuente): Buen ejemplo de unir conversación crítica y creación.

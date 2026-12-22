@@ -9,4 +9,4 @@ Explica cómo los estudiantes pueden conocer la obra de los principales artistas
 
 Hasta dónde se ha leído: Resumen en ERIC.
 
-Para qué sirve (valoración de Pluma, no de la fuente): Muestra que el Pop entró pronto en la didáctica: solo una década después de su auge.
+Para qué sirve (valoración propia, no de la fuente): Muestra que el Pop entró pronto en la didáctica: solo una década después de su auge.

@@ -9,4 +9,4 @@ Une gamificación y educación artística para acercar la obra de Andy Warhol a 
 
 Hasta dónde se ha leído: Resumen e índice, vistos en el buscador. El repositorio bloqueó la lectura automática. Falta confirmar el año.
 
-Para qué sirve (valoración de Pluma, no de la fuente): Modelo de estructura para un TFG de intervención en Primaria.
+Para qué sirve (valoración propia, no de la fuente): Modelo de estructura para un TFG de intervención en Primaria.

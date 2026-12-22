@@ -9,4 +9,4 @@ Texto desde la filosofía (UNED). Sigue el camino que va del Pop al arte urbano 
 
 Hasta dónde se ha leído: Resumen. Falta la revista.
 
-Para qué sirve (valoración de Pluma, no de la fuente): Conecta el Pop con el arte urbano, útil en Secundaria y Bachillerato.
+Para qué sirve (valoración propia, no de la fuente): Conecta el Pop con el arte urbano, útil en Secundaria y Bachillerato.

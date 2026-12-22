@@ -9,4 +9,4 @@ Situación de aprendizaje de EPVA en 1.º de ESO dirigida por Mónica Morales L�
 
 Hasta dónde se ha leído: Entrada del blog, vista en el buscador.
 
-Para qué sirve (valoración de Pluma, no de la fuente): Experiencia real en la ESO, documentada por el propio centro.
+Para qué sirve (valoración propia, no de la fuente): Experiencia real en la ESO, documentada por el propio centro.

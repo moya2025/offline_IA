@@ -9,4 +9,4 @@ Defiende que el arte popular puede ser fuente de aprendizaje transformador para 
 
 Hasta dónde se ha leído: Resumen. Faltan nombre, año y revista.
 
-Para qué sirve (valoración de Pluma, no de la fuente): Marco teórico para educación de adultos y formación continua.
+Para qué sirve (valoración propia, no de la fuente): Marco teórico para educación de adultos y formación continua.

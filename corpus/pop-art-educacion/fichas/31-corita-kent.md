@@ -9,4 +9,4 @@ Describe la filosofía docente de Corita Kent: mirar de cerca, buscar inspiraci�
 
 Hasta dónde se ha leído: Texto de un estudiante universitario. Título por confirmar.
 
-Para qué sirve (valoración de Pluma, no de la fuente): Fuente secundaria. Úsala para orientarte y cita mejor el museo o los libros de Corita.
+Para qué sirve (valoración propia, no de la fuente): Fuente secundaria. Úsala para orientarte y cita mejor el museo o los libros de Corita.
