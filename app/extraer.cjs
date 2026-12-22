@@ -1,0 +1,12 @@
+// Abre ZIP, RAR, 7z, TAR, GZ, ISO y otros paquetes en un hilo aparte. No sigue enlaces ni escribe fuera de su carpeta.
+const { parentPort, workerData: d } = require('node:worker_threads'), path = require('node:path'), fs = require('node:fs');
+(async () => {
+  const lib = path.join(d.lib, '7zz.umd.js'), S = require(lib); let sale = []; const z = await S({ wasmBinary: fs.readFileSync(path.join(d.lib, '7zz.wasm')), print: x => sale.push(x), printErr: x => sale.push(x), quit: () => { } });
+  z.FS.mkdir('/o'); z.FS.mkdir('/d'); z.FS.mount(z.NODEFS, { root: path.dirname(d.archivo) }, '/o'); z.FS.mount(z.NODEFS, { root: d.destino }, '/d'); const f = '/o/' + path.basename(d.archivo), corre = a => { sale = []; let c = 0; try { c = z.callMain(a) || 0; } catch (e) { if (e?.status !== undefined) c = e.status; else throw e; } return [c, sale.join('\n')]; };
+  const [c, l] = corre(['l', '-slt', '-ba', '-p-', f]); if (/wrong password|encrypted/i.test(l) && !/^Path = /m.test(l)) throw new Error('tiene contraseña. Descomprímelo tú y dame los archivos.'); if (c && !/^Path = /m.test(l)) throw new Error('no se puede abrir: está dañado o no es un paquete que conozca.');
+  const e = l.split(/\n\s*\n/).map(b => Object.fromEntries(b.split('\n').map(x => x.match(/^([\w ]+?) = (.*)$/)).filter(Boolean).map(m => [m[1], m[2]]))).filter(x => x.Path); if (e.some(x => x.Encrypted === '+')) throw new Error('tiene contraseña. Descomprímelo tú y dame los archivos.');
+  const total = e.reduce((s, x) => s + (+x.Size || 0), 0); if (total > d.tope || e.length > 40000) throw new Error(`ocupa demasiado al abrirlo (${(total / 1e9).toFixed(1)} GB y ${e.length} archivos).`);
+  const malos = e.filter(x => x['Symbolic Link'] || x['Hard Link'] || /(^|[ \\/])l(rwx|\s|$)/.test(x.Attributes || '') || /(^|[\\/])\.\.([\\/]|$)|^[\\/]|^[a-z]:/i.test(x.Path)), basura = ['-xr!__MACOSX', '-xr!.git', '-xr!node_modules', '-xr!.DS_Store', '-xr!Thumbs.db'];
+  if (malos.length > 200) throw new Error('trae rutas o enlaces peligrosos y no lo abro.'); const [c2, l2] = corre(['x', f, '-o/d', '-y', '-aoa', '-p-', ...basura, ...malos.map(x => '-x!' + x.Path)]); if (c2 > 1) { if (/password/i.test(l2)) throw new Error('tiene contraseña. Descomprímelo tú y dame los archivos.'); if (!fs.readdirSync(d.destino).length) throw new Error('no se puede abrir: ' + (l2.match(/ERROR[^\n]*/)?.[0] || 'está dañado').slice(0, 160)); }
+  parentPort.postMessage({ ok: 1, saltados: malos.length });
+})().catch(e => parentPort.postMessage({ error: e.message }));

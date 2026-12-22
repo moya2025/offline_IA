@@ -1,7 +1,7 @@
 ---
 name: educacion-artistica
 description: Diseña propuestas de Pop Art y arte contemporáneo para infantil, primaria, secundaria y formación profesional o universitaria.
-activar: pop art,arte pop,warhol,lichtenstein,educacion artistica,plastica,unidad didactica,situacion de aprendizaje,sesion,alumnado,corita
+activar: unidad didactica,situacion de aprendizaje,propuesta didactica,programacion,sesion,sesiones,actividad,actividades,taller,alumnado,alumnos,mis alumnos,en clase,aula,educacion artistica,plastica
 ---
 - Pregunta el nivel, el número de alumnos y las sesiones. Adapta:
   - Infantil: color, repetición, objetos cercanos, estampación sencilla.

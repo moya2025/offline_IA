@@ -1,183 +1,175 @@
-// Lectura de formatos. Devuelve { trozos:[{lugar,texto}], avisos:[], pendienteOcr:[paginas], csl:[...] }
-import fs from 'node:fs'; import path from 'node:path'; import { spawn } from 'node:child_process'; import { pathToFileURL } from 'node:url';
-import JSZip from 'jszip'; import mammoth from 'mammoth'; import WordExtractor from 'word-extractor';
-import { RAIZ, DATOS, nuevoId, ajustes } from './base.mjs';
-import { bibtex, ris } from './citas.mjs';
+// Lee cualquier archivo. Devuelve { trozos:[{lugar,texto}], avisos:[], pendienteOcr:[páginas], csl:[...], archivos:[...] si es un paquete }
+import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os'; import { spawn } from 'node:child_process'; import { Worker } from 'node:worker_threads'; import { pathToFileURL } from 'node:url'; import { createRequire } from 'node:module'; import { DatabaseSync } from 'node:sqlite';
+import JSZip from 'jszip'; import mammoth from 'mammoth'; import WordExtractor from 'word-extractor'; import * as HOJA from '@e965/xlsx'; import MsgLib from '@kenjiuno/msgreader';
+import { RAIZ, DATOS, nuevoId, ajustes } from './base.mjs'; import { bibtex, ris } from './citas.mjs'; import { hayVoz, transcribirPcm, aligera } from './voz.mjs'; import { describir, quienVe, estado as motor } from './ia.mjs';
 
-const ext = n => path.extname(n).slice(1).toLowerCase();
-const AUDIO = ['mp3', 'wav', 'm4a', 'ogg', 'opus', 'flac', 'aac', 'wma', 'amr'], VIDEO = ['mp4', 'mkv', 'mov', 'avi', 'webm', 'wmv', 'm4v', 'mpg', 'mpeg', '3gp'];
-const IMAGEN = ['png', 'jpg', 'jpeg', 'webp', 'bmp', 'gif', 'tif', 'tiff'];
-const PLANO = ['txt', 'md', 'markdown', 'log', 'tex', 'py', 'js', 'ts', 'css', 'sql', 'yaml', 'yml', 'ini', 'r', 'java', 'c', 'cpp', 'sh'];
-export const FORMATOS = { texto: ['pdf', 'docx', 'doc', 'odt', 'rtf', 'epub', 'pptx', 'odp', 'xlsx', 'ods', 'csv', 'tsv', 'html', 'htm', 'mhtml', 'xml', 'json', 'ipynb', 'eml', 'srt', 'vtt', ...PLANO], citas: ['bib', 'ris', 'nbib'], imagen: IMAGEN, audio: AUDIO, video: VIDEO, paquete: ['zip'] };
+const ext = n => path.extname(n).slice(1).toLowerCase(), AQUI = import.meta.dirname, WIN = process.platform === 'win32', TMP = path.join(DATOS, 'temporal'), num = n => n.toLocaleString('es-ES');
+const AUDIO = ['mp3', 'wav', 'm4a', 'ogg', 'oga', 'opus', 'flac', 'aac', 'wma', 'amr', 'aiff', 'aif', 'caf', 'ac3', 'mka', 'mid'], VIDEO = ['mp4', 'mkv', 'mov', 'avi', 'webm', 'wmv', 'm4v', 'mpg', 'mpeg', '3gp', 'flv', 'ts', 'mts', 'm2ts', 'vob', 'ogv', 'mxf'];
+const IMAGEN = ['png', 'jpg', 'jpeg', 'webp', 'bmp', 'gif', 'tif', 'tiff', 'heic', 'heif', 'avif', 'psd', 'ico', 'jfif', 'jxl', 'tga', 'ppm', 'svg'], TABLA = ['xlsx', 'xlsm', 'xlsb', 'xls', 'xltx', 'ods', 'numbers', 'dbf', 'csv', 'tsv'], PAQUETE = ['zip', 'tar', 'gz', 'tgz', 'bz2', 'tbz2', 'xz', 'txz', 'zst', '7z', 'rar', 'iso', 'cab', 'lzh', 'arj', 'cpio', 'wim', 'z', 'jar'];
+const PLANO = ['txt', 'md', 'markdown', 'log', 'tex', 'py', 'js', 'ts', 'css', 'sql', 'yaml', 'yml', 'ini', 'r', 'java', 'c', 'cpp', 'sh', 'ics', 'vcf', 'json', 'csv', 'tsv'];
+export const FORMATOS = { texto: ['pdf', 'docx', 'docm', 'dotx', 'doc', 'odt', 'rtf', 'epub', 'pptx', 'ppsx', 'pptm', 'ppt', 'odp', 'html', 'htm', 'mhtml', 'xml', 'ipynb', 'eml', 'msg', 'mbox', 'srt', 'vtt', 'pages', 'key', 'sqlite', 'db', ...TABLA, ...PLANO], citas: ['bib', 'ris', 'nbib', 'enw'], imagen: IMAGEN, audio: AUDIO, video: VIDEO, paquete: PAQUETE };
+export const clase = n => { const e = ext(n); return Object.entries(FORMATOS).find(([, l]) => l.includes(e))?.[0] || 'texto'; };
+export const admite = n => !/^(\.|~\$|LEEME|desktop\.ini|thumbs\.db)/i.test(path.basename(n));
 
-const ENT = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', ntilde: 'ñ', aacute: 'á', eacute: 'é', iacute: 'í', oacute: 'ó', uacute: 'ú', Ntilde: 'Ñ', laquo: '«', raquo: '»', mdash: '—', ndash: '–', hellip: '…', rsquo: '’', lsquo: '‘', ldquo: '“', rdquo: '”', iquest: '¿', iexcl: '¡', uuml: 'ü', ordm: 'º', ordf: 'ª' };
+const ENT = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', ntilde: 'ñ', aacute: 'á', eacute: 'é', iacute: 'í', oacute: 'ó', uacute: 'ú', Ntilde: 'Ñ', Aacute: 'Á', Eacute: 'É', Iacute: 'Í', Oacute: 'Ó', Uacute: 'Ú', laquo: '«', raquo: '»', mdash: '—', ndash: '–', hellip: '…', rsquo: '’', lsquo: '‘', ldquo: '“', rdquo: '”', iquest: '¿', iexcl: '¡', uuml: 'ü', ordm: 'º', ordf: 'ª', euro: '€', middot: '·', bull: '•', copy: '©' };
 export const entidades = s => s.replace(/&(#x?[0-9a-f]+|\w+);/gi, (m, e) => { if (e[0] === '#') { const n = /x/i.test(e[1]) ? parseInt(e.slice(2), 16) : +e.slice(1); return n > 0 && n < 0x110000 ? String.fromCodePoint(n) : m; } return ENT[e] ?? m; });
 export const deHtml = h => entidades(h.replace(/<(script|style|head|noscript|svg)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<!--[\s\S]*?-->/g, ' ')
   .replace(/<h([1-6])[^>]*>/gi, (_, n) => '\n\n' + '#'.repeat(+n) + ' ').replace(/<li[^>]*>/gi, '\n- ').replace(/<\/(p|div|h\d|li|tr|section|article|blockquote|table)>|<br\s*\/?>/gi, '\n').replace(/<\/t[dh]>/gi, ' | ').replace(/<[^>]+>/g, '')).replace(/[ \t]+/g, ' ').replace(/ ?\n ?/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
 const deXml = (x, parrafo) => entidades(x.replace(parrafo, '\n').replace(/<[^>]+>/g, '')).replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
 function texto(buf) {
-  if (buf[0] === 0xff && buf[1] === 0xfe) return new TextDecoder('utf-16le').decode(buf);
+  if (buf[0] === 0xff && buf[1] === 0xfe) return new TextDecoder('utf-16le').decode(buf); if (buf[0] === 0xfe && buf[1] === 0xff) return new TextDecoder('utf-16be').decode(buf);
+  if (buf.length > 40) { let c0 = 0; for (let i = 1; i < Math.min(400, buf.length); i += 2) if (!buf[i]) c0++; if (c0 > Math.min(400, buf.length) * .4) return new TextDecoder('utf-16le').decode(buf); }
   try { return new TextDecoder('utf-8', { fatal: true }).decode(buf); } catch { return new TextDecoder('windows-1252').decode(buf); }
 }
+// ¿Es texto? Casi nada de bytes de control en el principio, el medio y el final.
+function esTexto(b) { if (!b.length) return true; if (b[0] === 0xff && b[1] === 0xfe || b[0] === 0xfe && b[1] === 0xff) return true; let mal = 0, n = 0; for (const o of [0, Math.floor(b.length / 2), Math.max(0, b.length - 4000)]) for (let i = o; i < Math.min(b.length, o + 4000); i++) { n++; if (b[i] < 9 || b[i] > 13 && b[i] < 32 && b[i] !== 27 || b[i] === 127) mal++; } return mal / n < .005; }
 function rtf(s) {
   s = s.replace(/\{\\\*?\\?(fonttbl|colortbl|stylesheet|info|pict|generator|listtable|listoverridetable|rsidtbl)[\s\S]*?\}\s*\}/g, '');
-  return s.replace(/\\u(-?\d+)\s?(\\'[0-9a-f]{2}|\?)?/g, (_, n) => String.fromCharCode((+n + 65536) % 65536))
-    .replace(/\\'([0-9a-f]{2})/gi, (_, h) => new TextDecoder('windows-1252').decode(Uint8Array.of(parseInt(h, 16))))
-    .replace(/\\(par|line|sect|page)\b ?/g, '\n').replace(/\\tab\b ?/g, ' ').replace(/\\[a-z]+-?\d* ?/gi, '').replace(/[{}]/g, '').replace(/\\([\\{}])/g, '$1').trim();
+  return s.replace(/\\u(-?\d+)\s?(\\'[0-9a-f]{2}|\?)?/g, (_, n) => String.fromCharCode((+n + 65536) % 65536)).replace(/\\'([0-9a-f]{2})/gi, (_, h) => new TextDecoder('windows-1252').decode(Uint8Array.of(parseInt(h, 16)))).replace(/\\(par|line|sect|page)\b ?/g, '\n').replace(/\\tab\b ?/g, ' ').replace(/\\[a-z]+-?\d* ?/gi, '').replace(/[{}]/g, '').replace(/\\([\\{}])/g, '$1').trim();
 }
-const LIM_ZIP = 1.5e9, LIM_ENTRADA = 400e6;
-async function abrirZip(buf) {
-  const z = await JSZip.loadAsync(buf); let total = 0;
-  for (const f of Object.values(z.files)) total += f._data?.uncompressedSize || 0;
-  if (total > LIM_ZIP) throw new Error('El paquete ocupa demasiado al descomprimirse (más de 1,5 GB).');
-  return z;
-}
-const orden = (a, b) => a.localeCompare(b, 'en', { numeric: true });
+const abrirZip = async buf => { const z = await JSZip.loadAsync(buf); let t = 0; for (const f of Object.values(z.files)) t += f._data?.uncompressedSize || 0; if (t > 2e9) throw new Error('El archivo ocupa demasiado al abrirse.'); return z; };
+const orden = (a, b) => a.localeCompare(b, 'en', { numeric: true }), reloj = ms => { const s = Math.floor(ms / 1000), h = Math.floor(s / 3600); return (h ? h + ':' : '') + String(Math.floor(s / 60) % 60).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
 
-let pdfjs;
-async function pdf(buf) {
+/* ---------- PDF ---------- */
+let pdfjs, lienzo; const pide = createRequire(import.meta.url); const conLienzo = () => { if (lienzo === undefined) try { lienzo = pide('@napi-rs/canvas'); } catch (e) { lienzo = null; console.error('Sin dibujante de PDF:', e.message.split('\n')[0]); } return lienzo; };
+async function pdf(buf, { avisar, senal, ocrTope = 400 }) {
   if (!pdfjs) {
-    globalThis.DOMMatrix ??= class { constructor() { this.a = this.d = 1; this.b = this.c = this.e = this.f = 0; } };
-    globalThis.Path2D ??= class { }; globalThis.ImageData ??= class { };
-    const b = path.join(import.meta.dirname, 'vendor', 'pdfjs');
-    const cw = console.warn; console.warn = () => { }; try { pdfjs = await import(pathToFileURL(path.join(b, 'pdf.min.mjs')).href); } finally { console.warn = cw; }
-    pdfjs.GlobalWorkerOptions.workerSrc = pathToFileURL(path.join(b, 'pdf.worker.min.mjs')).href;
+    const L = conLienzo(); globalThis.DOMMatrix ??= L?.DOMMatrix || class { constructor() { this.a = this.d = 1; this.b = this.c = this.e = this.f = 0; } }; globalThis.Path2D ??= L?.Path2D || class { }; globalThis.ImageData ??= L?.ImageData || class { };
+    const b = path.join(AQUI, 'vendor', 'pdfjs'), cw = console.warn; console.warn = () => { }; try { pdfjs = await import(pathToFileURL(path.join(b, 'pdf.min.mjs')).href); } finally { console.warn = cw; } pdfjs.GlobalWorkerOptions.workerSrc = pathToFileURL(path.join(b, 'pdf.worker.min.mjs')).href;
   }
-  const v = path.join(import.meta.dirname, 'vendor', 'pdfjs') + path.sep;
-  const doc = await pdfjs.getDocument({ data: new Uint8Array(buf), verbosity: 0, isEvalSupported: false, cMapUrl: v + 'cmaps' + path.sep, cMapPacked: true, standardFontDataUrl: v + 'standard_fonts' + path.sep, useSystemFonts: false }).promise;
-  const trozos = [], vacias = []; let meta = {};
-  try { meta = (await doc.getMetadata()).info || {}; } catch { }
+  const v = path.join(AQUI, 'vendor', 'pdfjs') + path.sep; let doc; try { doc = await pdfjs.getDocument({ data: new Uint8Array(buf), verbosity: 0, isEvalSupported: false, cMapUrl: v + 'cmaps' + path.sep, cMapPacked: true, standardFontDataUrl: v + 'standard_fonts' + path.sep, wasmUrl: v + 'wasm' + path.sep, useSystemFonts: false }).promise; } catch (e) { throw new Error(/password/i.test(e.name + e.message) ? 'El PDF tiene contraseña. Guárdalo sin ella y dámelo otra vez.' : 'El PDF está dañado y no se puede abrir.'); }
+  const trozos = [], vacias = [], sinLeer = []; let meta = {}; try { meta = (await doc.getMetadata()).info || {}; } catch { }
   for (let i = 1; i <= doc.numPages; i++) {
-    const p = await doc.getPage(i), c = await p.getTextContent(); let t = '', y = null;
+    if (senal?.aborted) break; if (i % 40 === 0) { avisar(`Leyendo la página ${i} de ${doc.numPages}`); await new Promise(setImmediate); } const p = await doc.getPage(i), c = await p.getTextContent(); let t = '', y = null;
     for (const it of c.items) { if (it.str === undefined) continue; const ny = Math.round(it.transform[5]); if (y !== null && Math.abs(ny - y) > 2 && !t.endsWith('\n')) t += '\n'; t += it.str; if (it.hasEOL) t += '\n'; y = ny; }
-    t = t.replace(/(\p{L})-\n(\p{Ll})/gu, '$1$2').replace(/([^\n.:;!?])\n(?=[\p{Ll}(])/gu, '$1 ').trim();
-    if (t.replace(/\s/g, '').length < 25) vacias.push(i); else trozos.push({ lugar: `p. ${i}`, texto: t });
-    p.cleanup();
+    t = t.replace(/(\p{L})-\n(\p{Ll})/gu, '$1$2').replace(/([^\n.:;!?])\n(?=[\p{Ll}(])/gu, '$1 ').trim(); if (t.replace(/\s/g, '').length < 25) vacias.push(i); else trozos.push({ lugar: `p. ${i}`, texto: t }); p.cleanup();
   }
-  const paginas = doc.numPages; await doc.destroy();
-  return { trozos, pendienteOcr: vacias, meta: { titulo: meta.Title, autor: meta.Author }, paginas };
+  if (vacias.length && conLienzo()) for (const [k, i] of vacias.entries()) {
+    if (senal?.aborted || k >= ocrTope) { sinLeer.push(i); continue; } avisar(`Leyendo la página escaneada ${k + 1} de ${vacias.length}`);
+    try { const p = await doc.getPage(i), e = Math.min(3, 1900 / p.getViewport({ scale: 1 }).width), w = p.getViewport({ scale: e }), c = lienzo.createCanvas(Math.ceil(w.width), Math.ceil(w.height)); await p.render({ canvas: c, canvasContext: c.getContext('2d'), viewport: w }).promise; const t = await ocr(c.toBuffer('image/png')); p.cleanup(); if (t.length > 15) trozos.push({ lugar: `p. ${i}`, texto: t }); } catch (er) { sinLeer.push(i); }
+  } else sinLeer.push(...vacias);
+  trozos.sort((a, b) => +a.lugar.slice(3) - +b.lugar.slice(3)); const paginas = doc.numPages; await doc.destroy(); return { trozos, pendienteOcr: sinLeer, meta: { titulo: meta.Title, autor: meta.Author }, paginas, escaneadas: vacias.length };
 }
-
-export function ejecutar(bin, args, { tiempo = 4 * 3600e3, cwd } = {}) {
+/* ---------- programas del pendrive ---------- */
+export function ejecutar(bin, args, { tiempo = 6 * 3600e3, cwd, senal, alError, crudo } = {}) {
   return new Promise((ok, mal) => {
-    const p = spawn(bin, args, { windowsHide: true, cwd, stdio: ['ignore', 'pipe', 'pipe'] }); let out = '', err = '';
-    const t = setTimeout(() => p.kill(), tiempo);
-    p.stdout.on('data', d => out += d); p.stderr.on('data', d => err = (err + d).slice(-4000));
-    p.on('error', e => { clearTimeout(t); mal(new Error(`No se pudo ejecutar ${path.basename(bin)}: ${e.message}`)); });
-    p.on('close', c => { clearTimeout(t); c === 0 ? ok(out) : mal(new Error(`${path.basename(bin)} terminó con error ${c}: ${err.slice(-400)}`)); });
+    const p = spawn(bin, args, { windowsHide: true, cwd, stdio: ['ignore', 'pipe', 'pipe'] }); let out = '', err = ''; const t = setTimeout(() => p.kill(), tiempo), para = () => p.kill(); senal?.addEventListener('abort', para, { once: true });
+    p.stdout.on('data', d => out += d); p.stderr.on('data', d => { alError?.(String(d)); err = (err + d).slice(crudo ? -400000 : -4000); }); p.on('error', e => { clearTimeout(t); mal(new Error(`No se pudo ejecutar ${path.basename(bin)}: ${e.message}`)); });
+    p.on('close', c => { clearTimeout(t); senal?.removeEventListener('abort', para); crudo ? ok({ out, err, c }) : c === 0 ? ok(out) : mal(new Error(`${path.basename(bin)} terminó con error ${c}: ${err.slice(-400)}`)); });
   });
 }
-const WIN = process.platform === 'win32';
-export function buscarBin(nombre) {
-  const n = WIN ? nombre + '.exe' : nombre, dir = path.join(RAIZ, 'motor');
-  const ver = (d, prof) => { let l = []; try { l = fs.readdirSync(d, { withFileTypes: true }); } catch { return null; }
-    for (const e of l) if (e.isFile() && e.name === n) return path.join(d, e.name);
-    if (prof) for (const e of l) if (e.isDirectory()) { const r = ver(path.join(d, e.name), prof - 1); if (r) return r; } return null; };
-  const r = ver(dir, 4); if (r) return r;
-  for (const d of (process.env.PATH || '').split(path.delimiter)) if (d && fs.existsSync(path.join(d, n))) return path.join(d, n);
-  return null;
+const bins = new Map(); export function buscarBin(nombre) {
+  if (process.env['IA_' + nombre.toUpperCase()]) return process.env['IA_' + nombre.toUpperCase()]; if (bins.get(nombre)) return bins.get(nombre); const n = WIN ? nombre + '.exe' : nombre, l = [path.join(RAIZ, 'motor', n), path.join(RAIZ, 'motor', nombre, n), path.join(RAIZ, 'motor', 'medios', n), ...(process.env.PATH || '').split(path.delimiter).filter(Boolean).map(d => path.join(d, n))].find(f => fs.existsSync(f)) || null; bins.set(nombre, l); return l;
 }
-export function modeloVoz() {
-  const d = path.join(RAIZ, 'modelos', 'voz'); let l = []; try { l = fs.readdirSync(d).filter(x => x.endsWith('.bin')); } catch { }
-  const a = ajustes().modeloVoz; return l.length ? path.join(d, l.includes(a) ? a : l.sort()[l.length - 1]) : null;
-}
-export async function transcribir(archivo, idioma = 'es') {
-  const ff = buscarBin('ffmpeg'), wh = buscarBin('whisper-cli'), mod = modeloVoz();
-  if (!wh || !mod) throw new Error('Para transcribir audio y vídeo falta añadir whisper al pendrive (mira el README).');
-  const base = path.join(DATOS, 'temporal', nuevoId()), wav = base + '.wav';
-  try {
-    if (!ff) { if (ext(archivo) !== 'wav') throw new Error('Falta ffmpeg en el pendrive para leer este audio o vídeo.'); fs.copyFileSync(archivo, wav); }
-    else await ejecutar(ff, ['-y', '-v', 'error', '-i', archivo, '-vn', '-ac', '1', '-ar', '16000', '-c:a', 'pcm_s16le', wav]);
-    await ejecutar(wh, ['-m', mod, '-f', wav, '-l', idioma, '-oj', '-of', base, '-np']);
-    const j = JSON.parse(fs.readFileSync(base + '.json', 'utf8'));
-    return (j.transcription || []).map(s => ({ ms: s.offsets.from, texto: s.text.trim() })).filter(s => s.texto);
-  } finally { for (const f of [wav, base + '.json']) fs.rmSync(f, { force: true }); }
-}
-const reloj = ms => { const s = Math.floor(ms / 1000), h = Math.floor(s / 3600); return (h ? h + ':' : '') + String(Math.floor(s / 60) % 60).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
-
-let ocrW;
-export async function ocr(img) {
-  if (!ocrW) ocrW = (async () => {
-    const { createWorker } = (await import('tesseract.js')).default, lang = path.join(import.meta.dirname, 'vendor', 'ocr');
-    return createWorker(['spa', 'eng'], 1, { langPath: lang, cachePath: lang, cacheMethod: 'none', gzip: true });
-  })().catch(e => { ocrW = null; throw e; });
-  const w = await ocrW; return (await w.recognize(img)).data.text.trim();
+/* ---------- imágenes ---------- */
+let ocrW; export async function ocr(img) {
+  if (!ocrW) ocrW = (async () => { const { createWorker } = (await import('tesseract.js')).default, lang = path.join(AQUI, 'vendor', 'ocr'); return createWorker(['spa', 'eng'], 1, { langPath: lang, cachePath: lang, cacheMethod: 'none', gzip: true }); })().catch(e => { ocrW = null; throw e; });
+  const w = await ocrW, d = (await w.recognize(img, {}, { text: true, blocks: true })).data; const letras = (d.text.match(/\p{L}/gu) || []).length; if (d.confidence !== undefined && (d.confidence < 35 || letras < 12 && d.confidence < 72)) return '';   // con poca seguridad es ruido, no texto
+  return d.text.split('\n').filter(l => { const x = l.trim(); return !x || /[\p{L}\d]{3,}/u.test(x) && (x.match(/[\p{L}\d]/gu) || []).length / x.replace(/\s/g, '').length > .55; }).join('\n').replace(/\n{3,}/g, '\n\n').trim();
 }
 export const cerrarOcr = async () => { if (ocrW) { const w = await ocrW; ocrW = null; await w.terminate(); } };
-
-export async function leer(archivo, nombre, prof = 0, avisar = () => { }) {
-  const e = ext(nombre), buf = () => fs.readFileSync(archivo), R = (trozos, x = {}) => ({ trozos: trozos.filter(t => t.texto?.trim()), avisos: [], ...x });
-  if (AUDIO.includes(e) || VIDEO.includes(e)) {
-    avisar('Transcribiendo el audio (puede tardar tanto como dura la grabación)…');
-    const t = [], avisos = []; let act = null, seg = [], fallo = null;
-    try { seg = await transcribir(archivo, ajustes().idioma); } catch (er) { if (!VIDEO.includes(e)) throw er; fallo = er; avisos.push('Sin transcripción del audio: ' + er.message); }
-    for (const s of seg) { if (!act || s.ms - act.ms > 60000) { act = { ms: s.ms, lugar: 'min ' + reloj(s.ms), texto: '' }; t.push(act); } act.texto += ' ' + s.texto; }
-    if (VIDEO.includes(e)) {
-      avisar('Leyendo el texto que aparece en pantalla…'); const dir = path.join(DATOS, 'temporal', nuevoId()); fs.mkdirSync(dir);
-      try {
-        await ejecutar(buscarBin('ffmpeg'), ['-v', 'error', '-i', archivo, '-vf', "select='eq(n,0)+gt(scene,0.25)',scale='min(1600,iw)':-2", '-fps_mode', 'vfr', '-frames:v', '40', path.join(dir, '%03d.png')]);
-        let previo = ''; for (const f of fs.readdirSync(dir).sort()) { const x = await ocr(path.join(dir, f)); if (x.length > 40 && x !== previo) t.push({ lugar: 'pantalla ' + +f.slice(0, 3), texto: x }); previo = x; }
-      } catch (er) { avisos.push('No se pudo leer el texto en pantalla: ' + er.message); } finally { fs.rmSync(dir, { recursive: true, force: true }); }
-      if (!t.length && fallo) throw fallo;
-    }
-    return R(t, { avisos });
+export async function aPng(archivo, e, lado = 1600) { const des = path.join(TMP, nuevoId() + '.png'), ff = buscarBin('ffmpeg'); if (e === 'svg') { const L = conLienzo(); if (!L) throw new Error('No puedo dibujar este SVG.'); const i = await L.loadImage(fs.readFileSync(archivo)), k = Math.min(4, 1000 / Math.max(i.width || 300, i.height || 300)), c = L.createCanvas(Math.max(1, Math.round((i.width || 300) * k)), Math.max(1, Math.round((i.height || 300) * k))), x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(i, 0, 0, c.width, c.height); fs.writeFileSync(des, c.toBuffer('image/png')); return des; } if (!ff) return archivo; await ejecutar(ff, ['-y', '-v', 'error', '-i', archivo, '-frames:v', '1', '-vf', `scale='min(${lado},iw)':-2:flags=lanczos`, '-pix_fmt', 'rgb24', des]); return des; }
+const describe = async (f, senal, pregunta) => ajustes().describe && quienVe() && motor.fase === 'listo' ? (await describir(fs.readFileSync(f).toString('base64'), pregunta, { senal }).catch(e => { console.error('Visión:', e.message); return null; }))?.texto || '' : '';
+/* ---------- audio y vídeo ---------- */
+async function medio(archivo, { avisar, senal }) {
+  const ff = buscarBin('ffmpeg'); if (!ff) throw new Error('Falta «motor/ffmpeg» en el pendrive. Descomprime otra vez el ZIP completo.'); const { err } = await ejecutar(ff, ['-hide_banner', '-i', archivo], { crudo: true }), h = err.match(/Duration: (\d+):(\d+):([\d.]+)/), dur = h ? +h[1] * 3600 + +h[2] * 60 + +h[3] : 0, audio = /Stream #.*Audio:/.test(err), video = /Stream #.*Video:(?!.*(attached pic|mjpeg.*\(attached))/.test(err), subs = /Stream #.*Subtitle: (subrip|ass|mov_text|webvtt|ssa)/.test(err); if (!audio && !video) throw new Error('No encuentro ni sonido ni imagen en este archivo.');
+  const avisos = [], t = []; let act = null;
+  if (audio) {
+    if (!hayVoz()) avisos.push('No he transcrito el sonido: falta la voz en el pendrive.'); else { const pcm = path.join(TMP, nuevoId() + '.pcm'); try { avisar('Sacando el sonido'); await ejecutar(ff, ['-y', '-v', 'error', '-i', archivo, '-vn', '-ac', '1', '-ar', '16000', '-f', 's16le', pcm], { senal }); avisar(`Escuchando${dur ? ' ' + reloj(dur * 1000) : ''}`); const p = await transcribirPcm(pcm, n => avisar(`Escuchando: ${n} %`), senal); for (const s of p) { if (!act || s.ms - act.ms > 60000) { act = { ms: s.ms, lugar: 'min ' + reloj(s.ms), texto: '' }; t.push(act); } act.texto += (act.texto ? ' ' : '') + s.texto; } if (!p.length) avisos.push('No se oye ninguna voz en la grabación.'); aligera(); } catch (e) { avisos.push('No he podido transcribir el sonido: ' + e.message); } finally { fs.rmSync(pcm, { force: true }); } }
   }
-  if (IMAGEN.includes(e)) { avisar('Leyendo el texto de la imagen…'); const t = await ocr(archivo); return R([{ lugar: 'imagen', texto: t }], { avisos: t ? [] : ['La imagen no tiene texto legible. Escribe tú una descripción para poder aprenderla.'] }); }
-  if (e === 'pdf') { const p = await pdf(buf()); return R(p.trozos, { pendienteOcr: p.pendienteOcr, meta: p.meta, avisos: p.pendienteOcr.length ? [`${p.pendienteOcr.length} de ${p.paginas} páginas son imagen escaneada.`] : [] }); }
-  if (e === 'docx') { const r = await mammoth.convertToHtml({ buffer: buf() }, { convertImage: mammoth.images.imgElement(async () => ({ src: '' })) }); return R([{ lugar: '', texto: deHtml(r.value) }]); }
-  if (e === 'doc') { const d = buf(); if (/^(MIME-Version|Date:|From:|Message-ID)/i.test(d.subarray(0, 40).toString('latin1')) || d.subarray(0, 300).toString('latin1').includes('<html')) return R([{ lugar: '', texto: correo(texto(d)) }]); const x = await new WordExtractor().extract(d); return R([{ lugar: '', texto: x.getBody() + '\n' + x.getFootnotes() }]); }
-  if (e === 'rtf') return R([{ lugar: '', texto: rtf(buf().toString('latin1')) }]);
-  if (['odt', 'odp', 'ods'].includes(e)) { const z = await abrirZip(buf()); return R([{ lugar: '', texto: deXml(await z.file('content.xml').async('string'), /<\/text:(p|h)>/g) }]); }
-  if (e === 'pptx') { const z = await abrirZip(buf()), t = []; for (const n of Object.keys(z.files).filter(n => /^ppt\/slides\/slide\d+\.xml$/.test(n)).sort(orden)) { const i = n.match(/\d+/)[0], nota = z.file(`ppt/notesSlides/notesSlide${i}.xml`); t.push({ lugar: 'diap. ' + i, texto: deXml(await z.file(n).async('string'), /<\/a:p>/g) + (nota ? '\nNotas: ' + deXml(await nota.async('string'), /<\/a:p>/g) : '') }); } return R(t); }
-  if (e === 'xlsx') {
-    const z = await abrirZip(buf()), ss = z.file('xl/sharedStrings.xml'), comp = ss ? [...(await ss.async('string')).matchAll(/<si>([\s\S]*?)<\/si>/g)].map(m => deXml(m[1], /$^/g)) : [], t = [];
-    const hojas = [...(await z.file('xl/workbook.xml').async('string')).matchAll(/<sheet [^>]*name="([^"]*)"/g)].map(m => entidades(m[1]));
-    let k = 0; for (const n of Object.keys(z.files).filter(n => /^xl\/worksheets\/sheet\d+\.xml$/.test(n)).sort(orden)) {
-      const x = await z.file(n).async('string'); const filas = [...x.matchAll(/<row[^>]*>([\s\S]*?)<\/row>/g)].slice(0, 5000).map(r => [...r[1].matchAll(/<c([^>]*)>([\s\S]*?)<\/c>/g)].map(c => { const v = c[2].match(/<v>([\s\S]*?)<\/v>/)?.[1]; return /t="s"/.test(c[1]) ? comp[+v] : /t="inlineStr"/.test(c[1]) ? deXml(c[2], /$^/g) : v ?? ''; }).join(' | '));
-      t.push({ lugar: 'hoja ' + (hojas[k++] || k), texto: filas.join('\n') });
-    } return R(t);
+  if (subs && !senal?.aborted) try { const s = path.join(TMP, nuevoId() + '.srt'); await ejecutar(ff, ['-y', '-v', 'error', '-i', archivo, '-map', '0:s:0', s]); const x = subtitulos(fs.readFileSync(s, 'utf8')); fs.rmSync(s, { force: true }); if (x.length > 40) t.push({ ms: 0, lugar: 'subtítulos', texto: x }); } catch { }
+  if (video && !senal?.aborted) {
+    const dir = path.join(TMP, nuevoId()); fs.mkdirSync(dir); try {
+      avisar('Mirando las imágenes del vídeo'); const mira = quienVe() && ajustes().describe && motor.fase === 'listo', tope = motor.gpu > 50 ? 40 : mira ? 14 : 30, cada = Math.max(4, dur / tope), largo = dur > 480;   // en vídeos largos solo se decodifican los fotogramas clave: tarda poco
+      const r = await ejecutar(ff, ['-hide_banner', '-hwaccel', 'auto', ...(largo ? ['-skip_frame', 'nokey'] : []), '-i', archivo, '-an', '-sn', '-vf', `select='isnan(prev_selected_t)+gte(t-prev_selected_t,${cada.toFixed(2)})${largo ? '' : '+gt(scene,0.35)*gte(t-prev_selected_t,1.5)'}',scale='min(1280,iw)':-2,showinfo`, '-fps_mode', 'vfr', '-frames:v', String(tope + 10), '-q:v', '3', path.join(dir, '%03d.jpg')], { senal, crudo: true }), seg = [...r.err.matchAll(/\bn:\s*\d+\s+pts:\s*-?\d+\s+pts_time:\s*([\d.]+)/g)].map(m => +m[1]), l = fs.readdirSync(dir).sort(); if (!l.length && !senal?.aborted) avisos.push('No he podido leer las imágenes del vídeo.');
+      let previo = '', antes = ''; for (const [i, f] of l.entries()) { if (senal?.aborted) break; avisar(`Mirando la imagen ${i + 1} de ${l.length}`); const ruta = path.join(dir, f), x = await ocr(ruta), igual = x && parecido(x, previo) > .8, d = igual ? '' : await describe(ruta, senal); if ((x.length > 12 && !igual) || d && parecido(d, antes) < .8) t.push({ ms: (seg[i] || 0) * 1000, lugar: 'imagen en ' + reloj((seg[i] || 0) * 1000), texto: [d && 'Se ve: ' + d, x.length > 12 && !igual && 'Texto en pantalla: ' + x].filter(Boolean).join('\n') }); if (x) previo = x; if (d) antes = d; }
+    } catch (e) { avisos.push('No he podido mirar las imágenes del vídeo: ' + e.message); } finally { fs.rmSync(dir, { recursive: true, force: true }); }
   }
-  if (e === 'epub') { const z = await abrirZip(buf()), opfN = (await z.file('META-INF/container.xml').async('string')).match(/full-path="([^"]+)"/)[1], opf = await z.file(opfN).async('string'), man = {}, t = []; for (const m of opf.matchAll(/<item\s[^>]*>/g)) man[m[0].match(/\bid="([^"]+)"/)?.[1]] = m[0].match(/href="([^"]+)"/)?.[1]; let i = 0; for (const m of opf.matchAll(/<itemref[^>]*idref="([^"]+)"/g)) { const f = z.file(path.posix.join(path.posix.dirname(opfN), decodeURIComponent(man[m[1]] || ''))); if (f) t.push({ lugar: 'cap. ' + ++i, texto: deHtml(await f.async('string')) }); } return R(t); }
-  if (e === 'zip') {
-    if (prof >= 2) return R([], { avisos: ['Paquete dentro de paquete demasiado profundo: no se abre.'] });
-    const z = await abrirZip(buf()), t = [], av = [], csl = [];
-    for (const f of Object.values(z.files)) {
-      if (f.dir || /(^|\/)(\.|__MACOSX)/.test(f.name)) continue;
-      if (!todos.has(ext(f.name))) { av.push('Sin leer (formato no compatible): ' + f.name); continue; }
-      if ((f._data?.uncompressedSize || 0) > LIM_ENTRADA) { av.push('Demasiado grande dentro del paquete: ' + f.name); continue; }
-      const tmp = path.join(DATOS, 'temporal', nuevoId() + '.' + ext(f.name)); fs.writeFileSync(tmp, await f.async('nodebuffer'));
-      try { avisar('Abriendo ' + f.name); const r = await leer(tmp, f.name, prof + 1, avisar); for (const x of r.trozos) t.push({ lugar: f.name + (x.lugar ? ', ' + x.lugar : ''), texto: x.texto }); av.push(...r.avisos.map(a => f.name + ': ' + a)); csl.push(...(r.csl || [])); if (r.pendienteOcr?.length) av.push(f.name + ': tiene páginas escaneadas; cárgalo suelto para leerlas.'); }
-      catch (er) { av.push(f.name + ': ' + er.message); } finally { fs.rmSync(tmp, { force: true }); }
-    } return R(t, { avisos: av, csl });
-  }
-  const s = texto(buf());
-  if (e === 'bib') return R([], { csl: bibtex(s) }); if (e === 'ris' || e === 'nbib') return R([], { csl: ris(s) });
-  if (['html', 'htm'].includes(e)) return R([{ lugar: '', texto: deHtml(s) }]);
-  if (['eml', 'mhtml'].includes(e)) return R([{ lugar: '', texto: correo(s) }]);
-  if (e === 'xml') return R([{ lugar: '', texto: deXml(s, /<\/[^>]+>/g) }]);
-  if (e === 'ipynb') return R([{ lugar: '', texto: JSON.parse(s).cells.map(c => [].concat(c.source).join('')).join('\n\n') }]);
-  if (['srt', 'vtt'].includes(e)) return R([{ lugar: 'subtítulos', texto: s.replace(/^WEBVTT.*$/m, '').replace(/^\d+\s*$/gm, '').replace(/^.*-->.*$/gm, '').replace(/<[^>]+>/g, '').replace(/\n+/g, ' ') }]);
-  if (!todos.has(e) && s.slice(0, 2000).includes('\u0000')) throw new Error(`No sé leer archivos .${e}`);
-  return R([{ lugar: '', texto: s }]);
+  t.sort((a, b) => a.ms - b.ms); return { trozos: t, avisos, meta: {}, dur, medio: video ? 'vídeo' : 'audio' };
 }
-function correo(s) {
-  const lim = s.match(/boundary="?([^"\r\n;]+)/i)?.[1], partes = lim ? s.split('--' + lim) : [s];
-  const p = partes.find(x => /content-type:\s*text\/html/i.test(x)) || partes.find(x => /content-type:\s*text\/plain/i.test(x)) || s;
-  const i = p.search(/\r?\n\r?\n/); let c = p.slice(i < 0 ? 0 : i), cab = p.slice(0, Math.max(i, 0)); const b = /base64/i.test(cab), q = /quoted-printable/i.test(cab), cs = cab.match(/charset="?([\w-]+)/i)?.[1] || 'utf-8';
-  if (b) c = new TextDecoder(cs).decode(Buffer.from(c, 'base64')); else if (q) c = new TextDecoder(cs).decode(Buffer.from(c.replace(/=\r?\n/g, '').replace(/=([0-9A-F]{2})/gi, (_, h) => String.fromCharCode(parseInt(h, 16))), 'latin1'));
-  return deHtml(c);
+const parecido = (a, b) => { const x = new Set(a.toLowerCase().match(/[\p{L}\d]{3,}/gu) || []), y = new Set(b.toLowerCase().match(/[\p{L}\d]{3,}/gu) || []); if (!x.size || !y.size) return 0; let n = 0; for (const w of x) if (y.has(w)) n++; return n / Math.max(x.size, y.size); };
+const subtitulos = s => { const l = s.replace(/^WEBVTT.*$/m, '').replace(/^\d+\s*$/gm, '').replace(/^.*-->.*$/gm, '').replace(/<[^>]+>/g, '').split(/\n+/).map(x => x.trim()).filter(Boolean); return l.filter((x, i) => x !== l[i - 1]).join(' '); };
+/* ---------- hojas de cálculo: los datos y un resumen calculado, para que la IA no tenga que contar ---------- */
+const aNumero = v => { if (typeof v === 'number') return v; let s = String(v).trim().replace(/[€$%\s]/g, ''); if (/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(s) || /^-?\d+,\d+$/.test(s)) s = s.replace(/\./g, '').replace(',', '.'); return /^-?\d+(\.\d+)?(e-?\d+)?$/i.test(s) ? +s : NaN; }, corto = n => (Math.round(n * 100) / 100).toLocaleString('es-ES');
+export function perfilTabla(filas) { const cab = filas[0]?.map((c, i) => String(c ?? '').trim() || 'Columna ' + (i + 1)) || [], F = filas.slice(1).filter(f => f.some(c => c !== '' && c != null)); if (F.length < 3 || cab.length < 1) return ''; const l = [`Resumen calculado de ${num(F.length)} filas y ${cab.length} columnas:`]; cab.slice(0, 60).forEach((c, i) => { const v = F.map(f => f[i]).filter(x => x !== '' && x != null); if (!v.length) return l.push(`- ${c}: vacía`); const n = v.map(aNumero), ok = n.filter(x => !isNaN(x)); if (ok.length >= v.length * .85) { const s = ok.reduce((a, b) => a + b, 0), o = ok.toSorted((a, b) => a - b); l.push(`- ${c} (número): suma ${corto(s)}, media ${corto(s / ok.length)}, mediana ${corto(o[Math.floor(o.length / 2)])}, mínimo ${corto(o[0])}, máximo ${corto(o.at(-1))}${v.length < F.length ? `, ${F.length - v.length} vacías` : ''}`); } else { const k = new Map(); for (const x of v) k.set(String(x), (k.get(String(x)) || 0) + 1); const top = [...k].sort((a, b) => b[1] - a[1]).slice(0, 6); l.push(`- ${c} (texto): ${num(k.size)} valores distintos${top[0][1] > 1 ? '. Más repetidos: ' + top.map(([a, b]) => `${a.slice(0, 40)} (${b})`).join(', ') : ''}`); } }); return l.join('\n'); }
+function hoja(buf, e) {
+  const op = { raw: true, cellDates: true, dense: true }, w = ['csv', 'tsv'].includes(e) ? HOJA.read(texto(buf), { ...op, type: 'string', ...(e === 'tsv' ? { FS: '\t' } : {}) }) : HOJA.read(buf, { ...op, type: 'buffer' }), t = []; const cel = v => v instanceof Date ? v.toISOString().slice(0, 10) : v ?? '';
+  for (const n of w.SheetNames) { const f = HOJA.utils.sheet_to_json(w.Sheets[n], { header: 1, raw: true, defval: '', blankrows: false }).map(r => r.map(cel)); if (!f.length) continue; const lug = w.SheetNames.length > 1 || !['csv', 'tsv'].includes(e) ? 'hoja ' + n : '', p = perfilTabla(f), cab = f[0].join(' | '); if (p) t.push({ lugar: (lug ? lug + ', ' : '') + 'resumen', texto: p }); for (let i = 0; i < Math.min(f.length, 8000); i += 60) t.push({ lugar: `${lug ? lug + ', ' : ''}filas ${i + 1} a ${Math.min(f.length, i + 60)}`, texto: (i ? cab + '\n' : '') + f.slice(i, i + 60).map(r => r.join(' | ')).join('\n') }); } return t;
 }
-const todos = new Set(Object.values(FORMATOS).flat());
-export const admite = n => todos.has(ext(n));
+/* ---------- correo ---------- */
+function mime(b, prof = 0) {
+  const s = b.toString('latin1'), i = s.search(/\r?\n\r?\n/), cab = s.slice(0, i < 0 ? 0 : i).replace(/\r?\n[ \t]+/g, ' '), cu = s.slice(i < 0 ? 0 : i).replace(/^\r?\n\r?\n/, ''), c = k => cab.match(new RegExp(`^${k}:\\s*(.*)$`, 'im'))?.[1]?.trim() || '', ti = c('content-type'), lim = ti.match(/boundary="?([^"\r\n;]+)/i)?.[1], sal = { cab: { de: palabra(c('from')), para: palabra(c('to')), asunto: palabra(c('subject')), fecha: c('date') }, texto: '', html: '', adj: [] };
+  if (lim && prof < 8) { for (const p of cu.split('--' + lim).slice(1)) { if (p.startsWith('--')) break; const r = mime(Buffer.from(p.replace(/^\r?\n/, ''), 'latin1'), prof + 1); sal.texto ||= r.texto; sal.html ||= r.html; sal.adj.push(...r.adj); } return sal; }
+  const en = c('content-transfer-encoding').toLowerCase(), d = en === 'base64' ? Buffer.from(cu, 'base64') : en === 'quoted-printable' ? Buffer.from(cu.replace(/=\r?\n/g, '').replace(/=([0-9A-F]{2})/gi, (_, h) => String.fromCharCode(parseInt(h, 16))), 'latin1') : Buffer.from(cu, 'latin1'), nom = palabra((c('content-disposition') + ';' + ti).match(/(?:file)?name\*?="?([^";]+)/i)?.[1] || '');
+  if (nom && !/^text\/(plain|html)/i.test(ti) || /attachment/i.test(c('content-disposition'))) { sal.adj.push({ nombre: nom || 'adjunto.bin', buf: d }); return sal; } let x; try { x = new TextDecoder(ti.match(/charset="?([\w-]+)/i)?.[1] || 'utf-8').decode(d); } catch { x = texto(d); } if (/text\/html/i.test(ti)) sal.html = x; else if (!ti || /^text\//i.test(ti)) sal.texto = x; return sal;
+}
+const palabra = s => s.replace(/=\?([\w-]+)\?([bq])\?([^?]*)\?=(?:\s+(?==\?))?/gi, (m, cs, t, x) => { try { return new TextDecoder(cs).decode(/b/i.test(t) ? Buffer.from(x, 'base64') : Buffer.from(x.replace(/_/g, ' ').replace(/=([0-9A-F]{2})/gi, (_, h) => String.fromCharCode(parseInt(h, 16))), 'latin1')); } catch { return m; } }).trim();
+const carta = m => [m.cab.asunto && 'Asunto: ' + m.cab.asunto, m.cab.de && 'De: ' + m.cab.de, m.cab.para && 'Para: ' + m.cab.para, m.cab.fecha && 'Fecha: ' + m.cab.fecha, '', m.texto.trim() || deHtml(m.html)].filter(x => x !== undefined && x !== '' || x === '').join('\n').trim();
+/* ---------- formatos antiguos de Office ---------- */
+function ppt(b) { const c = HOJA.CFB.read(b, { type: 'buffer' }), s = HOJA.CFB.find(c, 'PowerPoint Document')?.content; if (!s) throw new Error('No encuentro diapositivas en este archivo.'); const B = Buffer.from(s), l = []; const ver = (a, z) => { while (a + 8 <= z) { const v = B.readUInt16LE(a), t = B.readUInt16LE(a + 2), n = B.readUInt32LE(a + 4), i = a + 8; if (i + n > z) break; if ((v & 15) === 15) ver(i, i + n); else if (t === 0x0fa0) l.push(B.toString('utf16le', i, i + n)); else if (t === 0x0fa8) l.push(B.toString('latin1', i, i + n)); a = i + n; } }; ver(0, B.length); return l.map(x => x.replace(/[\r\v]/g, '\n').trim()).filter((x, i, a) => x.length > 1 && !/^(Haga clic|Click to edit)/i.test(x) && a.indexOf(x) === i); }
+const tipoOle = b => { try { const n = HOJA.CFB.read(b, { type: 'buffer' }).FullPaths.join('\n'); return /WordDocument/.test(n) ? 'doc' : /\/(Workbook|Book)$/m.test(n) ? 'xls' : /PowerPoint Document/.test(n) ? 'ppt' : /__properties_version1/.test(n) ? 'msg' : ''; } catch { return ''; } };
+// Cuando la extensión no dice nada, se mira por dentro.
+async function porDentro(archivo) {
+  const fd = fs.openSync(archivo, 'r'), b = Buffer.alloc(4096), n = fs.readSync(fd, b, 0, 4096, 0); fs.closeSync(fd); const x = b.subarray(0, n), s = x.toString('latin1'), H = (...l) => l.every((v, i) => x[i] === v);
+  if (s.slice(0, 1024).includes('%PDF-')) return 'pdf'; if (H(0xd0, 0xcf, 0x11, 0xe0)) return tipoOle(fs.readFileSync(archivo)) || 'ole'; if (s.startsWith('SQLite format 3')) return 'sqlite'; if (s.startsWith('{\\rtf')) return 'rtf';
+  if (H(0x50, 0x4b)) { try { const z = Object.keys((await JSZip.loadAsync(fs.readFileSync(archivo))).files); return z.some(f => f.startsWith('word/')) ? 'docx' : z.some(f => f.startsWith('xl/')) ? 'xlsx' : z.some(f => f.startsWith('ppt/')) ? 'pptx' : z.includes('META-INF/container.xml') ? 'epub' : z.includes('content.xml') ? 'odt' : 'zip'; } catch { return 'zip'; } }
+  if (H(0x1f, 0x8b) || H(0x37, 0x7a, 0xbc, 0xaf) || s.startsWith('Rar!') || s.startsWith('BZh') || H(0xfd, 0x37, 0x7a, 0x58) || H(0x28, 0xb5, 0x2f, 0xfd) || s.slice(257, 262) === 'ustar') return 'paquete';
+  if (H(0x89, 0x50, 0x4e, 0x47) || H(0xff, 0xd8, 0xff) || s.startsWith('GIF8') || s.startsWith('BM') && n > 60 && x.readUInt32LE(2) < 4e9 && x.readUInt32LE(14) <= 124 || H(0x49, 0x49, 0x2a, 0) || H(0x4d, 0x4d, 0, 0x2a) || s.startsWith('RIFF') && s.slice(8, 12) === 'WEBP' || s.slice(4, 8) === 'ftyp' && /^(heic|heix|mif1|avif|hevc)/.test(s.slice(8, 12)) || s.startsWith('8BPS')) return 'imagen';
+  if (s.startsWith('RIFF') || s.startsWith('ID3') || s.startsWith('OggS') || s.startsWith('fLaC') || s.slice(4, 8) === 'ftyp' || H(0x1a, 0x45, 0xdf, 0xa3) || H(0, 0, 1, 0xba) || H(0xff, 0xfb) || H(0xff, 0xf3) || H(0xff, 0xf1) || s.startsWith('FLV') || H(0x30, 0x26, 0xb2, 0x75) || s.startsWith('#!AMR')) return 'medio';
+  if (esTexto(x)) return /^\s*<(!doctype html|html)/i.test(s) ? 'html' : /^\s*<\?xml/i.test(s) ? 'xml' : /^(From |Received:|Return-Path:|Delivered-To:|MIME-Version:)/m.test(s.slice(0, 600)) ? 'eml' : 'txt'; return '';
+}
+function baseDatos(f) { const d = new DatabaseSync(f, { readOnly: true }), t = []; try { for (const { name, sql } of d.prepare("select name,sql from sqlite_master where type='table' and name not like 'sqlite_%' limit 200").all()) { const q = '"' + name.replace(/"/g, '""') + '"'; let n = 0, r = []; try { n = d.prepare(`select count(*) n from ${q}`).get().n; r = d.prepare(`select * from ${q} limit 500`).all(); } catch { continue; } const c = Object.keys(r[0] || {}), fi = [c, ...r.map(x => c.map(k => x[k] instanceof Uint8Array ? '(datos)' : x[k] ?? ''))]; t.push({ lugar: 'tabla ' + name, texto: `${sql}\n${num(n)} filas.\n${perfilTabla(fi)}\n${fi.slice(0, 60).map(x => x.join(' | ')).join('\n')}` }); } } finally { d.close(); } return t; }
+/* ---------- paquetes ---------- */
+const extraer = (archivo, destino) => new Promise((ok, mal) => { const w = new Worker(path.join(AQUI, 'extraer.cjs'), { workerData: { archivo, destino, lib: path.join(AQUI, 'vendor', '7z'), tope: 12e9 }, resourceLimits: { maxOldGenerationSizeMb: 2048 } }); w.on('message', m => { w.terminate(); m.error ? mal(new Error(m.error)) : ok(m); }); w.on('error', mal); });
+async function paquete(archivo, nombre, prof, op) {
+  if (prof > 4) return { trozos: [], avisos: [`${nombre}: hay demasiados paquetes unos dentro de otros.`] }; const dir = path.join(TMP, nuevoId()); fs.mkdirSync(dir); try {
+    op.avisar('Abriendo ' + nombre); const r = await extraer(archivo, dir).catch(e => { throw new Error(`«${nombre}» ${e.message}`); }), l = [], ver = (d, p) => { for (const e of fs.readdirSync(d, { withFileTypes: true }).sort((a, b) => orden(a.name, b.name))) { if (e.isSymbolicLink() || !admite(e.name)) continue; const f = path.join(d, e.name); e.isDirectory() ? ver(f, p + e.name + '/') : l.push([f, p + e.name]); } }; ver(dir, ''); const avisos = r.saltados ? [`He saltado ${r.saltados} enlaces o rutas que apuntaban fuera del paquete.`] : [];
+    if (l.length === 1 && /\.(gz|bz2|xz|zst|z|tgz|tbz2|txz)$/i.test(nombre)) { const [f, n] = l[0], x = await leer(f, n, prof + 1, op.avisar, op); return { ...x, trozos: x.trozos || [], avisos: x.avisos }; }
+    const A = []; for (const [i, [f, n]] of l.entries()) { if (op.senal?.aborted) break; if (i >= 3000) { avisos.push(`El paquete trae ${num(l.length)} archivos: he leído los 3.000 primeros.`); break; } if (!fs.statSync(f).size) continue; op.avisar(`${i + 1} de ${l.length}: ${path.basename(n)}`); try { const x = await leer(f, path.basename(n), prof + 1, t => op.avisar(`${i + 1} de ${l.length}: ${path.basename(n)}. ${t}`), op); if (x.archivos) { A.push(...x.archivos.map(y => ({ ...y, nombre: n + '/' + y.nombre }))); avisos.push(...x.avisos); } else A.push({ nombre: n, ...x }); } catch (e) { avisos.push(`${n}: ${e.message}`); } await new Promise(setImmediate); }
+    return { trozos: A.flatMap(a => a.trozos.map(t => ({ lugar: a.nombre + (t.lugar ? ', ' + t.lugar : ''), texto: t.texto }))), archivos: A, avisos, csl: A.flatMap(a => a.csl || []) };
+  } finally { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 3 }); }
+}
+/* ---------- la puerta de entrada ---------- */
+export async function leer(archivo, nombre, prof = 0, avisar = () => { }, op = {}) {
+  let e = ext(nombre); const o = { ...op, avisar }, buf = () => fs.readFileSync(archivo), R = (trozos, x = {}) => ({ trozos: trozos.filter(t => t.texto?.trim()), avisos: [], ...x }), T = (t, x) => R([{ lugar: '', texto: t }], x); if (!fs.statSync(archivo).size) throw new Error('El archivo está vacío.');
+  const d = await porDentro(archivo); if (!Object.values(FORMATOS).flat().includes(e) || ['pdf', 'docx', 'xlsx', 'pptx', 'doc', 'xls', 'ppt', 'msg'].includes(d) && d !== e && !['docm', 'dotx', 'xlsm', 'xlsb', 'xltx', 'ppsx', 'pptm', 'numbers', 'pages', 'key'].includes(e) || d === 'imagen' && !IMAGEN.includes(e) || d === 'medio' && !AUDIO.includes(e) && !VIDEO.includes(e) || ['ts', 'key', 'db', 'z'].includes(e)) e = e === 'ts' && d === 'txt' ? 'ts' : e === 'key' && d === 'zip' ? 'key' : d;
+  if (e === 'medio' || AUDIO.includes(e) || VIDEO.includes(e)) return medio(archivo, o);
+  if (e === 'imagen' || IMAGEN.includes(e)) {
+    avisar('Leyendo la imagen'); const png = await aPng(archivo, e); try { const t = await ocr(png); let d2 = ''; if (ajustes().describe && quienVe() && motor.fase === 'listo') { avisar('Mirando qué se ve'); d2 = await describe(png, o.senal, op.pregunta); } const svg = e === 'svg' ? deXml(texto(buf()), /<\/(text|tspan|title|desc)>/g) : ''; if (!t && !d2 && !svg) return R([], { avisos: ['No encuentro texto en la imagen' + (quienVe() ? '.' : ' y falta el módulo que describe fotos.')], imagen: true }); return R([{ lugar: 'imagen', texto: [d2 && 'Descripción automática: ' + d2, (t || svg) && 'Texto que aparece: ' + (t || svg)].filter(Boolean).join('\n\n') }], { imagen: true }); } finally { if (png !== archivo) fs.rmSync(png, { force: true }); }
+  }
+  if (e === 'pdf') { const p = await pdf(buf(), o); return R(p.trozos, { pendienteOcr: p.pendienteOcr, meta: p.meta, paginas: p.paginas, avisos: p.pendienteOcr.length ? [`${p.pendienteOcr.length} de ${p.paginas} páginas son imagen escaneada y siguen sin leer.`] : p.escaneadas ? [`${p.escaneadas} páginas estaban escaneadas y las he leído como imagen. Comprueba los nombres y las cifras.`] : [] }); }
+  if (['docx', 'docm', 'dotx'].includes(e)) { const r = await mammoth.convertToHtml({ buffer: buf() }, { convertImage: mammoth.images.imgElement(async () => ({ src: '' })) }); let meta = {}; try { const x = await (await abrirZip(buf())).file('docProps/core.xml').async('string'); meta = { titulo: deXml(x.match(/<dc:title>([\s\S]*?)<\/dc:title>/)?.[1] || '', /$^/), autor: deXml(x.match(/<dc:creator>([\s\S]*?)<\/dc:creator>/)?.[1] || '', /$^/) }; } catch { } return T(deHtml(r.value), { meta }); }
+  if (e === 'doc') { const b = buf(), c = b.subarray(0, 300).toString('latin1'); if (/^(MIME-Version|Date:|From:|Message-ID)/i.test(c) || /<html/i.test(c)) return T(carta(mime(b)) || deHtml(texto(b))); const x = await new WordExtractor().extract(b); return T(x.getBody() + '\n' + x.getFootnotes()); }
+  if (e === 'ppt') return R(ppt(buf()).map(x => ({ lugar: '', texto: x }))); if (e === 'rtf') return T(rtf(buf().toString('latin1')));
+  if (e === 'msg') { const M = MsgLib.default || MsgLib, b = buf(), r = new M(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)), m = r.getFileData(), t = [{ lugar: 'correo', texto: [m.subject && 'Asunto: ' + m.subject, (m.senderName || m.senderEmail) && 'De: ' + [m.senderName, m.senderEmail].filter(Boolean).join(' '), m.recipients?.length && 'Para: ' + m.recipients.map(x => x.name || x.email).join(', '), m.messageDeliveryTime && 'Fecha: ' + m.messageDeliveryTime, '', m.body || deHtml(m.bodyHtml || '')].filter(x => x !== undefined).join('\n') }]; return conAdjuntos(t, (m.attachments || []).map(a => { const f = r.getAttachment(a); return { nombre: f.fileName, buf: Buffer.from(f.content) }; }), prof, o); }
+  if (['eml', 'mhtml'].includes(e)) { const m = mime(buf()); return conAdjuntos([{ lugar: 'correo', texto: carta(m) }], e === 'eml' ? m.adj : [], prof, o); }
+  if (e === 'mbox') { const l = buf().toString('latin1').split(/^From .*\r?\n/m).filter(x => x.trim()), t = l.slice(0, 3000).map((x, i) => ({ lugar: 'mensaje ' + (i + 1), texto: carta(mime(Buffer.from(x, 'latin1'))) })); return R(t); }
+  if (TABLA.includes(e)) return R(hoja(buf(), e));
+  if (['odt', 'odp'].includes(e)) { const z = await abrirZip(buf()); return T(deXml(await z.file('content.xml').async('string'), /<\/text:(p|h)>/g)); }
+  if (['pptx', 'ppsx', 'pptm'].includes(e)) { const z = await abrirZip(buf()), t = []; for (const n of Object.keys(z.files).filter(n => /^ppt\/slides\/slide\d+\.xml$/.test(n)).sort(orden)) { const i = n.match(/\d+/)[0], nota = z.file(`ppt/notesSlides/notesSlide${i}.xml`); t.push({ lugar: 'diap. ' + i, texto: deXml(await z.file(n).async('string'), /<\/a:p>/g) + (nota ? '\nNotas: ' + deXml(await nota.async('string'), /<\/a:p>/g) : '') }); } return R(t); }
+  if (e === 'epub') { const z = await abrirZip(buf()), opfN = (await z.file('META-INF/container.xml').async('string')).match(/full-path="([^"]+)"/)[1], opf = await z.file(opfN).async('string'), man = {}, t = []; for (const m of opf.matchAll(/<item\s[^>]*>/g)) man[m[0].match(/\bid="([^"]+)"/)?.[1]] = m[0].match(/href="([^"]+)"/)?.[1]; let i = 0; for (const m of opf.matchAll(/<itemref[^>]*idref="([^"]+)"/g)) { const f = z.file(path.posix.join(path.posix.dirname(opfN), decodeURIComponent(man[m[1]] || ''))); if (f) t.push({ lugar: 'cap. ' + ++i, texto: deHtml(await f.async('string')) }); } return R(t, { meta: { titulo: deXml(opf.match(/<dc:title[^>]*>([\s\S]*?)<\/dc:title>/)?.[1] || '', /$^/), autor: deXml(opf.match(/<dc:creator[^>]*>([\s\S]*?)<\/dc:creator>/)?.[1] || '', /$^/) } }); }
+  if (['pages', 'key'].includes(e)) { const z = await abrirZip(buf()), f = z.file(/preview\.pdf$/i)[0]; if (!f) throw new Error('Los archivos de Pages y Keynote guardan el texto en un formato cerrado. Expórtalo a PDF o a Word.'); const p = await pdf(await f.async('nodebuffer'), o); return R(p.trozos, { avisos: ['He leído la vista previa del documento, que puede no traerlo entero.'] }); }
+  if (['sqlite', 'db'].includes(e)) return R(baseDatos(archivo));
+  if (e === 'paquete' || PAQUETE.includes(e) || e === 'zip') return { pendienteOcr: [], ...(await paquete(archivo, nombre, prof, o)) };
+  if (!e || e === 'ole') { const s = [...buf().subarray(0, 40e6).toString('latin1').matchAll(/[\x20-\x7e\xa1-\xff]{6,}/g)].map(m => m[0]), bu = s.filter(x => (x.match(/[a-záéíóúñ]{3,}/gi) || []).join('').length > x.length * .6); if (bu.join(' ').split(/\s+/).length < 60) throw new Error('Este archivo no trae texto, imagen ni sonido que pueda leer. Si se abre con un programa concreto, expórtalo a PDF.'); return T(bu.join('\n'), { avisos: ['No conozco este formato: he sacado el texto que he encontrado dentro y puede estar desordenado.'] }); }
+  const s = texto(buf()); if (e === 'bib') return R([], { csl: bibtex(s) }); if (['ris', 'nbib', 'enw'].includes(e)) return R([], { csl: ris(s) });
+  if (['html', 'htm'].includes(e)) return T(deHtml(s), { meta: { titulo: entidades(s.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1] || '').trim() } }); if (e === 'xml') return T([...s.matchAll(/\b(?:text|label|value|title|name)="([^"]{3,})"/gi)].map(m => entidades(m[1])).join('\n').slice(0, 200000) + '\n' + deXml(s, /<\/[^>]+>/g));
+  if (e === 'ipynb') try { return T(JSON.parse(s).cells.map(c => (c.cell_type === 'code' ? '```\n' + [].concat(c.source).join('') + '\n```' : [].concat(c.source).join(''))).join('\n\n')); } catch { }
+  if (['srt', 'vtt'].includes(e)) return R([{ lugar: 'subtítulos', texto: subtitulos(s) }]); return T(s);
+}
+async function conAdjuntos(t, adj, prof, o) { const avisos = []; if (prof < 4) for (const a of adj.slice(0, 60)) { const f = path.join(TMP, nuevoId() + path.extname(a.nombre || '').slice(0, 12)); try { fs.writeFileSync(f, a.buf); o.avisar('Adjunto ' + a.nombre); const r = await leer(f, a.nombre, prof + 1, o.avisar, o); t.push(...r.trozos.map(x => ({ lugar: a.nombre + (x.lugar ? ', ' + x.lugar : ''), texto: x.texto }))); } catch (e) { avisos.push(`${a.nombre}: ${e.message}`); } finally { fs.rmSync(f, { force: true }); } } return { trozos: t.filter(x => x.texto?.trim()), avisos }; }
 
-// Trozos de ~220 palabras que respetan párrafos y conservan la página o el minuto.
+// Trozos de ~220 palabras que respetan apartados y párrafos, conservan la página o el minuto y llevan siempre su título delante.
 export function trocear(partes, tam = 220) {
-  const sal = [];
+  const sal = [], cuenta = t => t.split(/\s+/).filter(Boolean).length;
   for (const p of partes) {
-    let act = '', n = 0; const suelta = () => { if (act.trim()) sal.push({ lugar: p.lugar || '', texto: act.trim() }); act = ''; n = 0; };
-    for (let par of p.texto.split(/\n{2,}|\n(?=#+ )/)) for (const fr of par.split(/\s+/).length > tam ? par.match(/[^.!?\n]+[.!?\n]*\s*/g) || [par] : [par]) {
-      const k = fr.split(/\s+/).length; if (n && n + k > tam) suelta();
-      if (k > tam * 2) { const w = fr.split(/\s+/); for (let i = 0; i < w.length; i += tam) { act = w.slice(i, i + tam).join(' '); suelta(); } } else { act += (act && par === fr ? '\n\n' : '') + fr; n += k; }
-    } suelta();
+    let act = '', n = 0, cab = '', solo = true; const suelta = () => { if (act.trim() && !solo) sal.push({ lugar: p.lugar || '', texto: act.trim() }); act = ''; n = 0; solo = true; }, abre = () => { if (cab) { act = cab; n = cuenta(cab); solo = true; } };
+    for (let par of p.texto.split(/\n{2,}|\n(?=#+ )/)) {
+      const h = par.match(/^(#{1,6} [^\n]+)\n?([\s\S]*)$/); if (h) { if (!solo && n > 45) suelta(); cab = h[1].trim(); act += (act ? '\n\n' : '') + cab; n += cuenta(cab); par = h[2]; if (!par.trim()) continue; }
+      for (const fr of cuenta(par) > tam ? par.match(/[^.!?\n]+[.!?\n]*\s*/g) || [par] : [par]) {
+        const k = cuenta(fr); if (!solo && n + k > tam) { suelta(); abre(); }
+        if (k > tam * 2) { const w = fr.split(/\s+/); for (let i = 0; i < w.length; i += tam) { act += (act ? '\n\n' : '') + w.slice(i, i + tam).join(' '); solo = false; suelta(); abre(); } } else { act += (act && (par === fr || solo) ? '\n\n' : '') + fr; n += k; solo = false; }
+      }
+    } if (solo && cab && act.trim() && !sal.length) solo = false; suelta();
   } return sal;
 }

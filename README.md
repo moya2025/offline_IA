@@ -1,139 +1,108 @@
 # IA Offline
 
-Chat, biblioteca, mapa conceptual y documentos con citas, en un pendrive. **La IA viene dentro.** Se abre en el navegador, en `http://127.0.0.1:7788`, y trabaja sin internet.
+Una IA completa en un pendrive: conversa, escucha y habla, lee cualquier archivo y crea Word, PDF, PowerPoint, Excel, páginas, juegos y diagramas. **Todo viene dentro**, también Ollama y el modelo. Funciona sin internet y sin instalar nada.
 
-![Pantalla de inicio](capturas/inicio.png)
+## Descargar
 
-## Instalar
+### [⬇ Descargar el ZIP completo (5,9 GB)](https://github.com/moya2025/offline_IA/archive/refs/heads/main.zip)
 
-1. Conecta un pendrive USB 3 de 32 GB o más, en formato **exFAT** o NTFS.
-2. Abre PowerShell y pega esto, cambiando `E:` por la letra de tu pendrive:
+1. **Descomprime** el ZIP entero: botón derecho, «Extraer todo».
+2. Abre la carpeta y haz doble clic en **`INICIAR.bat`**.
+3. La primera vez espera unos minutos mientras se monta la IA. Se abre sola en el navegador.
 
-```powershell
-curl.exe -L "https://github.com/moya2025/offline_IA/archive/refs/heads/main.zip" -o "$env:TEMP\ia_offline.zip"
-tar.exe -xf "$env:TEMP\ia_offline.zip" -C E:\
-```
+No la descomprimas en una carpeta de OneDrive: intentaría subir 7 GB. Mejor `C:\IA`.
 
-3. Entra en `E:\offline_IA-main` y haz doble clic en **`INICIAR.bat`**. Desde ahí ya no hace falta internet.
+Para llevarla en un pendrive, copia la carpeta. Usa un USB 3 de 32 GB o más, en formato exFAT o NTFS. Es mejor abrirla una vez en el ordenador antes de copiarla.
 
-La primera vez tarda un poco más, porque monta el modelo. Deja abiertas la ventana negra y la pestaña del navegador: la IA incluida corre en esa pestaña.
+Si Windows pregunta porque el programa no lleva firma, pulsa «Más información» y «Ejecutar de todas formas». Para que no pregunte, antes de descomprimir: botón derecho sobre el ZIP, Propiedades, «Desbloquear».
 
-Si ya tenías una versión anterior, copia tu carpeta `datos` a la nueva: conserva chats, biblioteca y documentos.
+¿Tenías una versión anterior? Copia tu carpeta `datos` a la nueva.
 
-## Elegir una IA más rápida
+![Crear un documento desde el chat](capturas/chat.png)
 
-La incluida (Qwen3 0.6B) cabe en cualquier ordenador, pero escribe flojo. **`MEJORAR_IA.bat`** mira tu equipo y descarga otra en el pendrive. Lo más rápido es el modelo mayor que quepa **entero** en la tarjeta gráfica:
+## Pídelo con tus palabras, escrito o hablado
 
-| Tu tarjeta | IA | Cómo corre |
-|---|---|---|
-| AMD, Intel, o NVIDIA de menos de 6 GB | Qwen3.5 4B, 3 GB | En el navegador, sin instalar nada |
-| NVIDIA de 6 a 9 GB | Qwen3.5 4B, 3,5 GB | Con Ollama |
-| NVIDIA de 10 a 15 GB | Qwen3.5 9B, 7 GB | Con Ollama |
-| NVIDIA de 16 a 23 GB | gpt-oss 20B, 14 GB | Con Ollama |
-| NVIDIA de 24 GB o más | Qwen3.6 35B A3B, 21 a 24 GB | Con Ollama |
+- «Hazme un Word sobre el arte pop en 5.º, con una tabla de actividades.»
+- «Pásalo a PDF.» «Cambia el título.» «Quita la última diapositiva.»
+- «Hazme un Excel con el presupuesto de la excursión.»
+- «Haz un juego para practicar las tablas de multiplicar.»
+- «Resume este vídeo.» «Transcribe este audio.»
+- «Aprende lo que hay en este ZIP y guárdalo.»
+- «Pon el modo oscuro.» «Llámate Profe.»
 
-Con 32 GB de memoria puedes elegir también la de 35B aunque no quepa en la tarjeta: escribe mejor y va más lenta. [Ollama](https://ollama.com/download) se instala en el ordenador; los modelos se quedan en el pendrive.
+Lo que crea se abre al lado del chat. Ahí lo ves, lo editas, vuelves a una versión anterior y lo descargas. También queda en la carpeta `CREADOS`.
 
-En **Ajustes** eliges Rápida, Equilibrada o A fondo, y cuánta memoria puede usar. Cada respuesta dice cuánto ha tardado.
+| Qué | Formatos |
+|---|---|
+| Documentos, con portada, índice, tablas, citas y bibliografía | Word, PDF, HTML, Markdown, texto |
+| Presentaciones, con notas | PowerPoint, PDF, HTML |
+| Hojas de cálculo, con fórmulas | Excel, CSV, PDF |
+| Páginas, juegos y cuestionarios | HTML que funciona sin internet, PDF |
+| Diagramas e ilustraciones | SVG, PNG, HTML |
+
+## Lee cualquier archivo
+
+Word, PDF, también escaneado, PowerPoint, Excel, OpenDocument, EPUB, correos, CSV, bases SQLite, fotos, audio y vídeo. También **ZIP, RAR, 7z y TAR**, con todo lo que llevan dentro. Del vídeo saca lo que se dice y lo que se ve.
+
+Antes de guardar algo en la biblioteca te enseña lo que ha entendido y te pregunta. Lo aprendido se ve en un mapa conceptual y se cita en tus documentos.
+
+## Habla con ella
+
+Pulsa el micrófono para dictar o el botón de conversación para hablar. Contesta en voz alta, puedes interrumpirla y elegir la voz. El audio no sale del ordenador ni se guarda.
+
+![Conversación hablada](capturas/voz.png)
+
+## Escribe como quien firma
+
+En **Voz de autor** pegas textos tuyos. Mide el largo de tus frases, tu ritmo, tus conectores y tu vocabulario, y redacta con esa forma.
+
+## Lo que ya trae para aprender
+
+- **Pop Art: autores, obras y técnicas.** Cronología, artistas, obras, serigrafía paso a paso, España, América Latina, mujeres del Pop y fuentes de museos listas para citar.
+- **Pop Art y educación.** 37 fichas, de Infantil a posgrado.
+- **Cómo se hace un TFG y un documento oficial.** Estructura, marco legislativo, APA 7, tablas, recuadros, solicitudes, rúbricas y defensa, con 10 leyes.
+
+Cada cita se comprueba: si la fuente no dice lo que pone en la frase, el programa la quita.
+
+El material son fichas y resúmenes con enlace a la fuente. `AMPLIAR_CORPUS.bat` busca y descarga los documentos abiertos, sobre este tema o sobre otro. Comprueba en el BOE que cada ley sigue vigente.
 
 ## Internet, cerrado con PIN
 
-La IA no puede salir a internet. Si falta información, o si le pides que busque, te enseña **qué frase saldría y a qué webs**. Tú la cambias, eliges los sitios y escribes tu PIN.
+No sale nada a internet por su cuenta. Si le pides que busque, te enseña **qué frase saldría y a qué webs**, y te pide tu PIN. Busca en Wikipedia, Crossref, DOAJ y ERIC. Todo lo que sale queda apuntado.
 
-- Busca en Wikipedia, Crossref, DOAJ y ERIC. En ninguno más.
-- Cada búsqueda pide el PIN. Tras cinco fallos se bloquea cinco minutos.
-- Ves los resultados y marcas cuáles guardar. Lo demás no se guarda.
-- En la pantalla Internet queda apuntado todo lo que ha salido.
-- `MEJORAR_IA.bat` y `AMPLIAR_CORPUS.bat` también preguntan antes de conectarse.
+Hay cinco modos: IA local e internet con PIN, IA local sin internet, sin IA, IA local con otra IA a mano, y todo con tu permiso. Nunca envía nada a otra IA sola.
 
-El PIN evita salidas sin tu permiso. No cifra el pendrive.
+## Qué ordenador necesita
 
-## Encargos en MD
+Windows 10 u 11 de 64 bits y 16 GB de memoria. Con una **tarjeta NVIDIA de 6 GB o más** la IA cabe entera en ella y va mucho más rápida. Sin tarjeta también funciona, pero escribe despacio.
 
-Suelta en el chat un archivo MD con lo que quieres. También vale Word, PDF o texto.
-
-```markdown
----
-encargo: analizar, mejorar
-titulo: El arte pop en 5.º
-buscar: arte pop educación primaria
----
-
-# Qué quiero
-
-Revisa si los objetivos encajan con las actividades y acorta las frases largas.
-
-# Material
-
-(aquí el texto)
-```
-
-Tareas: `analizar`, `mejorar`, `aprender`, `buscar` y `documento`. Siempre te pregunta antes de empezar. En `mejorar` ves el antes y el después de cada parte y aceptas una a una. La plantilla se descarga desde el inicio.
-
-## Personalizar
-
-Nombre, logo, saludo, color, fondo, claro u oscuro, letra, tamaño, esquinas y espacio. Hay seis diseños listos y se ve el resultado al momento. Puedes guardar tu diseño en un archivo y cargarlo en otro pendrive.
-
-![Personalizar](capturas/personalizar.png)
-
-## Cinco modos
-
-| Modo | Internet | IA |
-|---|---|---|
-| IA local e internet con PIN | Solo con tu permiso | La del pendrive |
-| IA local, sin internet | No | La del pendrive |
-| Sin IA | No | Ninguna: plantillas, citas, biblioteca y revisión |
-| IA local y otra IA a mano | La que uses tú | Prepara el texto, tú lo copias y pegas la respuesta |
-| Todo, siempre con tu permiso | Solo con tu permiso | Las dos |
-
-Nunca envía nada a otra IA por su cuenta.
-
-## Lo que ya sabe
-
-En **Biblioteca** hay dos paquetes que te pregunta si quieres guardar:
-
-- **Cómo se hace un TFG y un documento oficial** (17 fichas): estructura, marco legislativo, APA 7, tablas, figuras y recuadros, solicitudes, actas e informes, rúbricas y defensa. Incluye 10 leyes listas para citar.
-- **Pop Art y educación** (38 fichas): de Infantil a posgrado, y museos.
-
-Son fichas y resúmenes, no los documentos completos. **`AMPLIAR_CORPUS.bat`** busca y descarga documentos abiertos. Sirve para cualquier tema:
-
-```
-AMPLIAR_CORPUS.bat --corpus surrealismo --nombre "Surrealismo" --busca "surrealismo educación" --debe "surreal" --y "educa|aula|school"
-```
-
-Comprueba en el BOE que cada ley sigue vigente y añade el decreto de tu comunidad autónoma.
-
-## Escribir
-
-- Citas: `[@clave, p. 12]`. La lista de referencias se crea sola en APA 7, MLA, Chicago, Harvard, ISO 690, IEEE o Vancouver.
-- **Insertar** añade tablas, recuadros, figuras, marco legislativo, objetivos, sesiones, cronogramas y rúbricas.
-- Word sale con portada, índice, índice de tablas y de figuras, y numeración.
+Lleva Qwen3.5 4B. En **Ajustes > La IA** puedes traer una mayor con un clic, con tu PIN: la pantalla te dice cuál cabe en tu tarjeta.
 
 ## Lo que conviene saber
 
-- «Aprender» es guardar tus textos y consultarlos al responder. El modelo no se reentrena.
-- Se equivoca, sobre todo la IA incluida. Revisa cada dato y cada cita.
+- Se equivoca a veces, sobre todo en fechas, títulos y cuentas. Revisa cada dato antes de entregarlo.
+- «Aprender» es leer tus textos y consultarlos al responder. El modelo no se reentrena.
 - Trabajar sin internet no cambia lo que ve un detector de IA ni evita el plagio. Documentos > Registro guarda quién escribió qué y prepara la declaración de uso de IA.
 - El pendrive no va cifrado. Haz copias de `datos` y no la subas a GitHub.
-- El dictado y la transcripción de audio y vídeo no vienen incluidos.
 
-## Qué ejecuta en tu ordenador
+## Personalizar
 
-- `motor\node.exe`: Node.js 24.24.0, firmado por la OpenJS Foundation.
-- Tu Chrome o Edge, donde corre la IA incluida (llama.cpp compilado a WebAssembly).
+Nombre, logo, colores, letra, tamaño y modo oscuro. Hay seis diseños listos y puedes guardar el tuyo.
 
-No instala nada, no pide permisos de administrador y no incluye ningún otro ejecutable. Si Windows o tu empresa bloquean algo, no lo fuerces: consulta con quien administre el equipo.
+![Personalizar](capturas/personalizar.png)
 
 ## Si algo falla
 
 | Síntoma | Solución |
 |---|---|
-| La IA no contesta | Deja abierta la pestaña y no la minimices mucho rato |
-| Va lenta | Ajustes > Rápida, o descarga con `MEJORAR_IA.bat` la que quepa en tu tarjeta |
-| El navegador no carga la IA | Actualiza Chrome o Edge |
+| «Falta parte del programa» | Has abierto `INICIAR` dentro del ZIP. Extrae todo antes |
+| Va lenta | En Ajustes mira si usa la tarjeta gráfica. Si no, actualiza el controlador de NVIDIA |
+| No te oye | Pulsa el candado junto a la dirección y permite el micrófono |
 | No aparece la página | Escribe `http://127.0.0.1:7788` en el navegador |
 | Has olvidado el PIN | Cierra el programa y borra `datos\pin.json` |
 
-## Código y licencias
+## El código
 
-El código está en `fuente` y se compila con `construir.sh`. Node.js, llama.cpp, wllama, docx, marked, JSZip y word-extractor: MIT. pdf.js, Tesseract y Qwen: Apache 2.0. mammoth: BSD. Letras Archivo, Atkinson, Bricolage, Literata y Nunito: OFL. citeproc-js: CPAL o AGPL. Estilos CSL: CC BY-SA 3.0. Si vas a distribuirlo o venderlo, revisa antes las de citeproc-js y CSL.
+Está en [`fuente`](fuente) y se compila con `construir.sh`. Esa carpeta no va en el ZIP. Los archivos de más de 100 MB van partidos porque GitHub no los admite enteros: `INICIAR` los une la primera vez y comprueba su huella SHA-256.
+
+De quién es cada pieza y con qué licencia: [LICENCIAS.md](LICENCIAS.md).

@@ -1,0 +1,6 @@
+[
+ { "id": "es-mujer", "nombre": "Mujer, España", "modelo": "es_ES-sharvard-medium", "sid": 1 },
+ { "id": "es-hombre", "nombre": "Hombre, España", "modelo": "es_ES-davefx-medium", "sid": 0 },
+ { "id": "ar-mujer", "nombre": "Mujer, Argentina", "modelo": "es_AR-daniela-high", "sid": 0 },
+ { "id": "es-hombre-2", "nombre": "Hombre 2, España", "modelo": "es_ES-sharvard-medium", "sid": 0 }
+]

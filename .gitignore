@@ -1,10 +1,7 @@
 datos/
-modelos/*.gguf
-modelos/*.parte
-modelos/ollama/
-modelos/voz/*.bin
+*.montando
 corpus/*/descargas/
-corpus/*/PENDIENTES.html
-corpus/*/INDICE.csv
 ENTRADA/*
 !ENTRADA/LEEME.txt
+CREADOS/*
+!CREADOS/LEEME.txt
