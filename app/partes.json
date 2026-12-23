@@ -1,0 +1,79 @@
+[
+ {
+  "archivo": "modelos/ollama/blobs/sha256-00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4",
+  "bytes": 2740937888,
+  "partes": 29,
+  "tam": 95000000,
+  "sha256": "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4"
+ },
+ {
+  "archivo": "modelos/ollama/blobs/sha256-9d4612de6a42214499e301494a3ecc2be0abdd9de44e663bda63f1152fad1bf4",
+  "bytes": 436806912,
+  "partes": 5,
+  "tam": 95000000,
+  "sha256": "9d4612de6a42214499e301494a3ecc2be0abdd9de44e663bda63f1152fad1bf4"
+ },
+ {
+  "archivo": "modelos/ollama/blobs/sha256-d1eb8b6b23979205fdf63703ed10f788131a3f812c7b1f72e0119d5d81295150",
+  "bytes": 108783360,
+  "partes": 2,
+  "tam": 95000000,
+  "sha256": "d1eb8b6b23979205fdf63703ed10f788131a3f812c7b1f72e0119d5d81295150"
+ },
+ {
+  "archivo": "modelos/voz/oido/encoder.int8.onnx",
+  "bytes": 653312901,
+  "partes": 7,
+  "tam": 95000000,
+  "sha256": "269c3819b33395c9a85b68afa6378d76cb52ccb2f38cb9e657285c23e0a1ebe8"
+ },
+ {
+  "archivo": "modelos/voz/voces/es_AR-daniela-high.onnx",
+  "bytes": 113851893,
+  "partes": 2,
+  "tam": 95000000,
+  "sha256": "a9606e518795605fedc1d424154ddde1550eeee9df97786cb3efba3dabe971e7"
+ },
+ {
+  "archivo": "motor/ffmpeg.exe",
+  "bytes": 105423872,
+  "partes": 2,
+  "tam": 95000000,
+  "sha256": "3256173f3f8bffd7df12227c68adf68025edb1832273a9530688a7bb1ed8edec"
+ },
+ {
+  "archivo": "motor/ollama/lib/ollama/cuda_v12/cublas64_12.dll",
+  "bytes": 113720712,
+  "partes": 2,
+  "tam": 95000000,
+  "sha256": "05b127a7bb0afe17b5354ce3fa04380ae4d462e57e06cc9aeb4acf1242d2862d"
+ },
+ {
+  "archivo": "motor/ollama/lib/ollama/cuda_v12/cublasLt64_12.dll",
+  "bytes": 692449672,
+  "partes": 8,
+  "tam": 95000000,
+  "sha256": "4b693175a00b81ab43def077a2040e8710a928c4d4370f8e7d5f9fea9ab116e6"
+ },
+ {
+  "archivo": "motor/ollama/lib/ollama/cuda_v12/ggml-cuda.dll",
+  "bytes": 515842952,
+  "partes": 6,
+  "tam": 95000000,
+  "sha256": "46f048d8e70acf157bccb35a528c09a9eb4fa6bc740e26c4eb142ded56bbe2d4"
+ },
+ {
+  "archivo": "motor/ollama/lib/ollama/cuda_v13/cublasLt64_13.dll",
+  "bytes": 477894536,
+  "partes": 6,
+  "tam": 95000000,
+  "sha256": "e6e76bae6de55a19e07e8ed6f826003ae6f5d284fbe04cb1813b9c65b458f50b"
+ },
+ {
+  "archivo": "motor/ollama/lib/ollama/cuda_v13/ggml-cuda.dll",
+  "bytes": 212123016,
+  "partes": 3,
+  "tam": 95000000,
+  "sha256": "6ac6b5a4919f2d1ea2fa10349af9c964b1765b96cd5dad61ef76a0ef2bbda071"
+ }
+]

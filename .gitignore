@@ -1,0 +1,7 @@
+datos/
+*.montando
+corpus/*/descargas/
+ENTRADA/*
+!ENTRADA/LEEME.txt
+CREADOS/*
+!CREADOS/LEEME.txt

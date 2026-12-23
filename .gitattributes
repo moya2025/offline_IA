@@ -1,1 +1,6 @@
 * -text
+/README.md export-ignore
+/fuente export-ignore
+/capturas export-ignore
+/.gitattributes export-ignore
+/.gitignore export-ignore

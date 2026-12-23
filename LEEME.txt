@@ -1,0 +1,68 @@
+﻿IA OFFLINE
+
+PONERLA EN MARCHA
+
+1. Descomprime el ZIP entero: botón derecho sobre él, «Extraer todo».
+   Puedes hacerlo en el ordenador y copiar después la carpeta al pendrive.
+   No lo hagas en una carpeta de OneDrive: intentaría subir 7 GB. Mejor C:\IA
+   o el propio pendrive.
+2. Entra en la carpeta y haz doble clic en INICIAR.
+3. Espera a que se abra en el navegador. La primera vez tarda unos minutos,
+   porque monta la IA. Las siguientes es mucho más rápido.
+
+No cierres la ventana negra mientras trabajas. Para salir: Ajustes, Cerrar el programa.
+
+
+EL PENDRIVE
+
+USB 3, de 32 GB o más y en formato exFAT o NTFS. Con un USB 2 funciona,
+pero la IA tarda varios minutos en abrirse.
+Consejo: abre INICIAR una vez en el ordenador, comprueba que todo va bien,
+cierra el programa y entonces copia la carpeta al pendrive.
+
+
+SI WINDOWS AVISA
+
+El programa no lleva firma de pago, así que Windows puede preguntar antes de
+abrirlo: pulsa «Más información» y «Ejecutar de todas formas», o «Ejecutar».
+Para que no pregunte: antes de descomprimir, botón derecho sobre el ZIP,
+Propiedades, marca «Desbloquear» y acepta.
+Si tu ordenador es del trabajo o del centro y no te deja, lo tiene que
+permitir quien lo administra.
+
+
+QUÉ LE PUEDES PEDIR, ESCRITO O HABLADO
+
+- Hazme un Word sobre el arte pop en 5.º, con una tabla de actividades.
+- Pásalo a PDF.
+- Crea una presentación de 8 diapositivas con este documento.
+- Hazme un Excel con el presupuesto de la excursión.
+- Haz un juego para practicar las tablas de multiplicar.
+- Resume este vídeo. Transcribe este audio.
+- Aprende lo que hay en este ZIP y guárdalo en la biblioteca.
+- Busca artículos en internet sobre serigrafía.   (te pregunta y te pide el PIN)
+- Pon el modo oscuro. Llámate como quieras.
+
+Los archivos que crea se quedan también en la carpeta CREADOS.
+
+
+CARPETAS
+
+INICIAR.bat   abre el programa
+ENTRADA       deja aquí archivos para que los aprenda
+CREADOS       lo que te hace: Word, PDF, PowerPoint, Excel, páginas...
+datos         tus chats, tu biblioteca y tus documentos. Haz copia de vez en cuando
+skills        cómo trabaja la IA, en archivos de texto que puedes cambiar
+corpus        material sobre arte pop, educación, TFG y documentos oficiales
+AMPLIAR_CORPUS.bat   busca y baja documentos abiertos. Pregunta antes de salir a internet
+
+
+SI ALGO FALLA
+
+- «Falta parte del programa»: has abierto INICIAR dentro del ZIP. Extrae todo antes.
+- La IA no arranca: cierra la ventana negra y abre INICIAR otra vez. Si sigue,
+  mira en Ajustes lo que dice el recuadro «La IA».
+- No te oye: pulsa el candado junto a la dirección del navegador y permite el
+  micrófono.
+- Va lenta: en Ajustes comprueba que usa la tarjeta gráfica. Actualiza el
+  controlador de NVIDIA si no la usa.
