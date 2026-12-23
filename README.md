@@ -62,6 +62,13 @@ En **Voz de autor** pegas textos tuyos. Mide el largo de tus frases, tu ritmo, t
 - **Pop Art y educación.** 37 fichas, de Infantil a posgrado.
 - **Cómo se hace un TFG y un documento oficial.** Estructura, marco legislativo, APA 7, tablas, recuadros, solicitudes, rúbricas y defensa, con 10 leyes.
 
+### Biblioteca avanzada ya incluida
+
+- Catálogo histórico Tate CC0: 1.474 registros de obras y 23 perfiles de artistas, con identificador y enlace individual (instantánea 2014, sin imágenes).
+- 10 fichas de historia del Pop Art, cultura visual y análisis.
+- 11 fichas de metodología TFG: normativa, ejemplos académicos, planificación, evaluación, bibliografía y defensa.
+- `VERIFICAR_CONOCIMIENTO.bat` comprueba los archivos y su indexación en la base local. Los nuevos corpus se cargan la primera vez que se incorporan al pendrive.
+
 Cada cita se comprueba: si la fuente no dice lo que pone en la frase, el programa la quita.
 
 El material son fichas y resúmenes con enlace a la fuente. `AMPLIAR_CORPUS.bat` busca y descarga los documentos abiertos, sobre este tema o sobre otro. Comprueba en el BOE que cada ley sigue vigente.

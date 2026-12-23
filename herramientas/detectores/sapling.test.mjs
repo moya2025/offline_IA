@@ -1,0 +1,6 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {analizarSapling,interpretarSapling,ENDPOINT} from './sapling.mjs';
+test('Petición oficial y privacidad',async()=>{let n=0;const r=await analizarSapling('Texto ficticio','clave-de-prueba',async(url,o)=>{n++;assert.equal(url,ENDPOINT);assert.equal(o.headers.Authorization,'Bearer clave-de-prueba');assert.equal(o.redirect,'error');const b=JSON.parse(o.body);assert.equal(b.zero_retention,true);assert.equal(b.create_report,false);assert.equal(b.text,'Texto ficticio');return {ok:true,json:async()=>({score:.4,ai_fraction:.2,version:'simulada',text:'privado'})}});assert.equal(n,1);assert.equal(r.puntuacion_ia,.4);assert.equal(r.fraccion_ia,.2);assert.equal(JSON.stringify(r).includes('privado'),false)});
+test('Abstención no se convierte en cero',()=>{assert.equal(interpretarSapling({verdict:'insufficient_text'}).puntuacion_ia,null);assert.throws(()=>interpretarSapling({score:1.5}));assert.throws(()=>interpretarSapling({}))});
+test('Rechaza sin texto y no reintenta errores de saldo',async()=>{let n=0;await assert.rejects(analizarSapling('','key',()=>{n++}));assert.equal(n,0);await assert.rejects(analizarSapling('texto','key',async()=>{n++;return {ok:false,status:402}}),/402/);assert.equal(n,1)});

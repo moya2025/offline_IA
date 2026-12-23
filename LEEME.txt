@@ -96,8 +96,18 @@ ningún documento automáticamente a esos servicios.
 
 INFORME DE DETECTOR EXTERNO (OPCIONAL)
 
-ANALIZAR_DOCUMENTO.bat analiza un TXT o MD seleccionado mediante GPTZero.
+ANALIZAR_DOCUMENTO.bat analiza un TXT o MD seleccionado con GPTZero o Sapling.
 Requiere modo PIN o híbrido, PIN existente, conexión y clave API propia.
 Pide autorización explícita en cada envío; no altera el documento ni
 guarda el texto en el informe local. Consulta herramientas/detectores/README.md.
 Turnitin y Compilatio no están conectados; tienen restricciones de API.
+
+
+BIBLIOTECA AVANZADA DE POP ART Y TFG
+
+Los nuevos corpus entran en la biblioteca local al primer arranque de cada
+corpus. Incluyen 1.474 registros Tate CC0 y materiales de historia y TFG.
+Si ya tenías una versión, conserva datos y revisa Biblioteca > Corpus.
+VERIFICAR_CONOCIMIENTO.bat comprueba los ficheros y si están indexados.
+La memoria crece con fuentes y correcciones confirmadas, no reentrenando
+los pesos del modelo. El catálogo Tate usa datos históricos de 2014.

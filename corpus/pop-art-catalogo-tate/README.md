@@ -1,0 +1,3 @@
+# Procedencia
+
+Tate Collection metadata, snapshot October 2014: https://github.com/tategallery/collection. Licencia de metadatos CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/). Archivos fuente: artist_data.csv, blob 7a47fe57205af5bb5ea57bae760540f7fe781853; artwork_data.csv, blob 8338938ae0bcb88e09a642d849c5ba1d6666b9d3. Selección de artistas por identificador, no por una etiqueta automática de movimiento. Se conservaron 1474 obras válidas con enlace individual y 23 perfiles históricos. El catálogo no se actualiza desde 2014; la información no es un catálogo razonado ni una biografía exhaustiva. Las imágenes y sus derechos no están incluidos.
