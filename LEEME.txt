@@ -79,3 +79,16 @@ SI ALGO FALLA
   micrófono.
 - Va lenta: en Ajustes comprueba que usa la tarjeta gráfica. Actualiza el
   controlador de NVIDIA si no la usa.
+
+
+EDICIÓN DOCUMENTAL Y VOZ DE AUTOR
+
+- /edicion-documental Corrige este texto sin cambiar su significado.
+- /voz-de-autor Revisa este párrafo usando mis muestras autorizadas.
+- /revision-y-plagio Revisa las citas, la coherencia y los datos de este documento.
+
+Los cambios sustantivos y las dudas se explican aparte del documento.
+La voz de autor es una ayuda editorial, no una prueba de procedencia.
+No hay conexión con Turnitin ni Compilatio ni se calcula su porcentaje.
+Para consultar un informe externo, aporta tú sus resultados; no se envía
+ningún documento automáticamente a esos servicios.
