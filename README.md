@@ -82,7 +82,7 @@ Lleva Qwen3.5 4B. En **Ajustes > La IA** puedes traer una mayor con un clic, con
 
 - Se equivoca a veces, sobre todo en fechas, títulos y cuentas. Revisa cada dato antes de entregarlo.
 - «Aprender» es leer tus textos y consultarlos al responder. El modelo no se reentrena.
-- Trabajar sin internet no cambia lo que ve un detector de IA ni evita el plagio. Documentos > Registro guarda quién escribió qué y prepara la declaración de uso de IA.
+- Trabajar sin internet no cambia lo que ve un detector de IA ni evita el plagio. Documentos > Registro guarda quién escribió qué y las versiones anteriores.
 - El pendrive no va cifrado. Haz copias de `datos` y no la subas a GitHub.
 
 ## Personalizar

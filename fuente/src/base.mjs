@@ -41,7 +41,7 @@ export const sinTildes = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
 export const norma = s => sinTildes(s.toLowerCase()).replace(/[^a-z0-9ñ ]+/g, ' ').replace(/\s+/g, ' ').trim();
 export const contarPalabras = t => (t.match(/[\p{L}\p{N}]+/gu) || []).length;
 
-const POR_DEFECTO = { contexto: 0, hilos: 0, temperatura: 0.7, motorUrl: '', motor: 'auto', grafica: true, modo: 'pin', velocidad: '', tema: {}, nombre: 'IA Offline', modelo: '', biblioteca: true, idioma: 'es', voz: '', ritmo: 1, pausa: .8, hablar: true, describe: true };
+const POR_DEFECTO = { contexto: 0, hilos: 0, temperatura: 0.7, motorUrl: '', motor: 'auto', grafica: true, modo: 'pin', velocidad: '', tema: {}, nombre: 'IA Offline', modelo: '', biblioteca: true, corpusVisto: [], idioma: 'es', voz: '', ritmo: 1, pausa: .8, hablar: true, describe: true };
 export const ajustes = () => { const o = { ...POR_DEFECTO }; for (const r of todo('select * from ajustes')) o[r.clave] = JSON.parse(r.valor); if (o.modo === 'investiga') o.modo = 'pin'; if (!['auto', 'instalado', 'ninguno'].includes(o.motor)) o.motor = 'auto'; return o; };
 export const ponAjuste = (k, v) => { if (k in POR_DEFECTO) hacer('insert into ajustes values(?,?) on conflict(clave) do update set valor=excluded.valor', k, JSON.stringify(v)); };
 
