@@ -1196,7 +1196,8 @@ C -->|S\xED| D["Escribir el borrador"]
 Textos cortos, en espa\xF1ol. De 5 a 14 pasos, en el orden en que ocurren y sin repetir ninguno.`,codigo:"Escribes c\xF3digo que funciona, en un solo archivo. Devuelve SOLO el c\xF3digo dentro de un bloque con el nombre del lenguaje. Comentarios breves en espa\xF1ol donde ayuden."},EXT={python:"py",py:"py",javascript:"js",js:"js",typescript:"ts",ts:"ts",java:"java",c:"c",cpp:"cpp","c++":"cpp",csharp:"cs",sql:"sql",bash:"sh",sh:"sh",powershell:"ps1",r:"r",php:"php",css:"css",json:"json",yaml:"yml",go:"go",rust:"rs",html:"html",xml:"xml",bat:"bat",vba:"bas",latex:"tex"};function ponRayas(t){let L3=t.split(`
 `),n2=l2=>(l2.trim().replace(/^\||\|$/g,"").match(/\|/g)||[]).length,raya=l2=>/^\s*\|?[\s:|-]*-{2,}[\s:|-]*$/.test(l2)&&l2.includes("|"),sal=[],cod=!1;for(let i2=0;i2<L3.length;){if(/^\s*```/.test(L3[i2])&&(cod=!cod),cod||!n2(L3[i2])||/^\s*([-*•]|\d+[.)])\s/.test(L3[i2])||raya(L3[i2])){sal.push(L3[i2++]);continue}let k=i2+1;for(;k<L3.length&&(n2(L3[k])===n2(L3[i2])||raya(L3[k]));)k++;let b=L3.slice(i2,k);b.length>1&&!b.some(raya)&&b.splice(1,0,"|"+"---|".repeat(n2(b[0])+1)),sal.push(...b),i2=k}return sal.join(`
 `).replace(/^:::[ \t]*recuadro[ \t]*([^\n]*)\n([\s\S]*?)\n:::[ \t]*$/gim,(m,ti,d)=>/^\s*\|?[\s:|-]*-{2,}[\s:|-]*\|[\s:|-]*$/m.test(d)?(/^Tabla:/m.test(d)||!ti.trim()?"":`Tabla: ${ti.trim()}
-`)+d.trim():m)}function arreglaTablas(t){let L3=ponRayas(t).split(`
+`)+d.trim():m).replace(/^(Tabla:[^\n]*)\n+(?:Tabla:[^\n]*\n+)+/gm,`$1
+`)}function arreglaTablas(t){let L3=ponRayas(t).split(`
 `),cod=!1;for(let i2=1;i2<L3.length;i2++){if(/^\s*```/.test(L3[i2])&&(cod=!cod),cod||!/^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)+\|?\s*$/.test(L3[i2])||!L3[i2-1].includes("|"))continue;let b=l2=>"| "+l2.trim().replace(/^\||\|$/g,"").trim()+" |",k=i2-1;for(;k<L3.length&&L3[k].includes("|");k++)L3[k]=b(L3[k]);L3[i2-2]?.trim()&&(L3[i2-1]=`
 `+L3[i2-1]),L3[k]?.trim()&&(L3[k-1]+=`
 `),i2=k}return L3.join(`
