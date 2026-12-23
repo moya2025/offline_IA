@@ -135,3 +135,10 @@ dialog{border:1.5px solid var(--borde);border-radius:var(--r2);background:var(--
 @media(max-width:780px){#app{grid-template-columns:minmax(0,1fr)}main{grid-column:1}aside{position:fixed;inset:0 18% 0 0;z-index:5;translate:-101%;transition:translate .2s}aside.ab{translate:0;box-shadow:0 0 0 100vw #0008}.menu{display:inline-flex}.mz,.dz{display:block;overflow:auto}.mz .map{height:58vh}.cab,.cu{padding-inline:1.1rem}.hilo,.comp{padding-inline:1rem}.tras{width:calc(100% - 2rem)}.hoja{padding:0}.fic>*,.fic .m{grid-column:span 6}.solo-chat{display:flex;padding:.5rem .7rem 0}.cmp{grid-template-columns:1fr}.par{grid-template-columns:1fr;gap:.3rem}.caja select{max-width:9rem}}
 @media(min-width:781px){body:not(.conlz) .solo-chat{display:none}}@media(min-width:1351px){.solo-chat{display:none!important}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}.gira{animation-duration:3s}.pen .luz::after{animation:none!important}}
+
+/* Control de salida a internet, siempre visible y utilizable durante una respuesta. */
+.red-global{display:flex;align-items:center;justify-content:space-between;gap:.7rem;flex-wrap:wrap;flex:0 0 auto;padding:.45rem 1rem;border-bottom:1px solid var(--raya);background:var(--alza);min-height:2.7rem}
+.red-global-estado{font-size:.87rem;font-weight:650;line-height:1.35;display:flex;align-items:center;gap:.45rem}
+.red-global-estado:before{content:"";width:.65rem;height:.65rem;border-radius:50%;background:#687482;flex:0 0 auto}
+.red-global[data-estado=bloqueado] .red-global-estado:before{background:#198754}.red-global[data-estado=activo] .red-global-estado:before{background:#c37713}.red-global[data-estado=desconocido] .red-global-estado:before{background:#b44444}
+.red-global .red-global-boton{font-size:.85rem;padding:.38rem .75rem;min-height:2rem}

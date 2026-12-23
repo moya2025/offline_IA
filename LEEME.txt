@@ -114,3 +114,6 @@ los pesos del modelo. El catálogo Tate usa datos históricos de 2014.
 
 APRENDIZAJE CONTINUO
 Escribe /aprendizaje en el chat; después de una respuesta, usa /evaluar bien, /evaluar mal: motivo o /corregir respuesta correcta. /correcciones lista la memoria. /olvidar-correccion ID elimina. PROBAR_IA.bat diagnostica GPU y biblioteca. PREPARAR_APRENDIZAJE.bat exporta ejemplos locales autorizados, sin reentrenar. AMPLIAR_CONOCIMIENTO.bat busca documentos abiertos previa autorización con PIN. No guardes datos ni claves privadas en GitHub.
+
+CONTROL DE INTERNET
+Botón Cerrar conexión en la barra superior: bloquea las salidas gestionadas, cancela sus operaciones y conserva el bloqueo al reiniciar. Habilitar con PIN permite nuevas solicitudes, pero cada una necesita su autorización. No apaga el wifi ni controla otros programas.

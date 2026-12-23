@@ -4,7 +4,7 @@ import crypto from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import { createInterface } from 'node:readline/promises';
 import { Writable } from 'node:stream';
-import { permiso } from './red.mjs';
+import { permiso, operacionRed } from './red.mjs';
 import { analizar, validarTexto } from './detectores/gptzero.mjs';
 import { analizarSapling, validarTextoSapling } from './detectores/sapling.mjs';
 
@@ -51,7 +51,10 @@ async function main() {
   const clave = (sapling?process.env.SAPLING_API_KEY:process.env.GPTZERO_API_KEY) || await pregunta('Clave API privada '+nombre+' (no se guarda): ', true);
   if (!clave) { console.log('Cancelado. No se ha conectado.'); return; }
   comprobarModo();
-  const resultado = await (sapling?analizarSapling:analizar)(texto, clave);
+  const op=operacionRed('detector-cli');let resultado;try{
+    const fetchControlado=(url,options={})=>{op.comprobar();return fetch(url,{...options,signal:options.signal?AbortSignal.any([op.signal,options.signal]):op.signal});};
+    resultado=await (sapling?analizarSapling:analizar)(texto,clave,fetchControlado);op.comprobar();
+  }finally{op.terminar();}
   const informe = { fecha: new Date().toISOString(), archivo: path.basename(archivo), sha256_texto_utf8: huella, caracteres: texto.length, ...resultado };
   const dir = path.join(datos, 'informes-detectores'); fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
   const destino = path.join(dir, nombre.toLowerCase()+'-' + crypto.randomUUID() + '.json');

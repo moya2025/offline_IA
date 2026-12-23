@@ -86,6 +86,9 @@ El material son fichas y resúmenes con enlace a la fuente. `AMPLIAR_CORPUS.bat`
 
 ## Internet, cerrado con PIN
 
+La barra superior **Cerrar conexión** aplica un bloqueo persistente: revoca permisos de búsqueda, impide nuevas solicitudes de la aplicación y sus herramientas, y cancela las operaciones de red controladas que estén en curso. Si se estaba descargando un modelo, detiene el motor Ollama incluido y lo vuelve a abrir localmente. **Habilitar con PIN** desbloquea el acceso sin iniciar ninguna consulta; cada operación sigue requiriendo su PIN. El estado muestra las operaciones autorizadas activas, no la conexión del wifi. El bloqueo se conserva al reiniciar. No es un cortafuegos de Windows y no controla otras aplicaciones ni conexiones del navegador abiertas manualmente.
+
+
 No sale nada a internet por su cuenta. Si le pides que busque, te enseña **qué frase saldría y a qué webs**, y te pide tu PIN. Busca en Wikipedia, Crossref, DOAJ y ERIC. Todo lo que sale queda apuntado.
 
 Hay cinco modos: IA local e internet con PIN, IA local sin internet, sin IA, IA local con otra IA a mano, y todo con tu permiso. Nunca envía nada a otra IA sola.

@@ -5,7 +5,7 @@ import { ESTILOS, componer, referencia, claveLibre, clavesEn, biblioteca } from 
 import { heuristico, ESQUEMA, deTripletas, yaConocidos, guardarMapa, mapaGlobal } from './mapa.mjs';
 import { medir, fragmentos, guia, comparar } from './estilo.mjs'; import { revisar } from './revision.mjs';
 import { estado as motor, arrancar, parar, deTexto, MEJORES, traer, quitar, modelos, hardware, cabe, ocupa, contexto, hablar, enJson, SinMotor, fichas, quienVe, dondeCorre } from './ia.mjs';
-import { SITIOS, hayPin, ponPin, comprueba, permitido, buscarFuera, elegidos, bajarPdf, abiertos, cerrar } from './internet.mjs'; import { sanea, css, icono } from './tema.mjs'; import { PL } from './plantillas.mjs';
+import { SITIOS, hayPin, ponPin, comprueba, permitido, buscarFuera, elegidos, bajarPdf, abiertos, cerrar, revocarPermisos, habilitarRed, controlRed, estadoRed, modoPermiteRed } from './internet.mjs'; import { sanea, css, icono } from './tema.mjs'; import { PL } from './plantillas.mjs';
 import { FORMATOS_DOC, enWord, enMarkdown, unir, rutaImagen } from './exportar.mjs'; import { enPdf } from './pdf.mjs'; import { enHtml } from './html.mjs'; import { leeGrafico, pngGrafico } from './grafico.mjs';
 import { skills, criterios, elegirSkill, sistema, VEL, vel, rapidez, paraEscribir, bloqueFuentes, recuerdaCitar, perfil, lista } from './nucleo.mjs'; import { chatear } from './chat.mjs'; import * as crear from './crear.mjs'; import * as mat from './material.mjs'; import * as voz from './voz.mjs';
 
@@ -85,15 +85,28 @@ const R = []; const ruta = (m, p, f) => R.push([m, new RegExp('^' + p.replace(/:
 const flujo = async (q, s, f) => { s.writeHead(200, { 'content-type': 'application/x-ndjson; charset=utf-8', 'cache-control': 'no-store', 'x-accel-buffering': 'no' }); const ac = new AbortController(); s.on('close', () => { if (!s.writableEnded) ac.abort(); }); const env = (tipo, dato) => { if (!s.destroyed) s.write(JSON.stringify({ tipo, dato }) + '\n'); }; try { await f(env, ac.signal); } catch (e) { if (!ac.signal.aborted) { if (!(e instanceof SinMotor)) console.error(e.message); env('error', { mensaje: e.message, sinMotor: e instanceof SinMotor }); } } if (!s.destroyed) s.end(); };
 
 ruta('GET', '/api/estado', () => ({
-  motor: { ...motor, url: undefined }, internet: { pin: hayPin(), permitido: permitido(), abierto: abiertos(), hoy: uno('select count(*) n from conexiones where fecha>=?', ahora().slice(0, 10)).n, sitios: Object.entries(SITIOS).map(([id, x]) => ({ id, nombre: x.nombre, para: x.para, host: x.host })) }, voz: { hay: voz.hayVoz(), ...voz.estadoVoz, voces: voz.voces().map(({ id, nombre }) => ({ id, nombre })), elegida: voz.vozElegida() }, ffmpeg: !!buscarBin('ffmpeg'), ajustes: { ...ajustes(), velocidad: rapidez() }, modelos: deTexto().map(m => ({ ...m, usa: +ocupa(m).toFixed(1), cabe: cabe(m) })), mejores: motor.tipo === 'incluido' ? MEJORES.filter(m => !modelos.some(x => x.archivo === m.id)).map(m => ({ ...m, va: (hw.gpu?.vram || 0) >= m.pide ? 'rapido' : hw.ram * .7 > m.gb + 2 ? 'lento' : '' })) : [], equipo: hw, creado: uno('select count(*) n from creaciones').n,
+  motor: { ...motor, url: undefined }, internet: { pin: hayPin(), permitido: permitido(), ...estadoRed(), abierto: abiertos(), hoy: uno('select count(*) n from conexiones where fecha>=?', ahora().slice(0, 10)).n, sitios: Object.entries(SITIOS).map(([id, x]) => ({ id, nombre: x.nombre, para: x.para, host: x.host })) }, voz: { hay: voz.hayVoz(), ...voz.estadoVoz, voces: voz.voces().map(({ id, nombre }) => ({ id, nombre })), elegida: voz.vozElegida() }, ffmpeg: !!buscarBin('ffmpeg'), ajustes: { ...ajustes(), velocidad: rapidez() }, modelos: deTexto().map(m => ({ ...m, usa: +ocupa(m).toFixed(1), cabe: cabe(m) })), mejores: motor.tipo === 'incluido' ? MEJORES.filter(m => !modelos.some(x => x.archivo === m.id)).map(m => ({ ...m, va: (hw.gpu?.vram || 0) >= m.pide ? 'rapido' : hw.ram * .7 > m.gb + 2 ? 'lento' : '' })) : [], equipo: hw, creado: uno('select count(*) n from creaciones').n,
   cuenta: { fuentes: uno('select count(*) n from fuentes').n, conceptos: uno('select count(*) n from conceptos').n, reglas: uno('select count(*) n from reglas').n, pendientes: uno("select count(*) n from propuestas where estado='pendiente' and tipo<>'regla'").n },
   entrada: fs.readdirSync(ENTRADA).filter(admite).slice(0, 200), skills: skills().map(({ cuerpo, ...x }) => x), normas: Object.entries(ESTILOS).map(([k, v]) => [k, v.nombre]), formatos: Object.entries(FORMATOS_DOC).map(([k, v]) => [k, v.nombre]), admite: FORMATOS, perfiles: todo('select id,nombre from perfiles order by nombre'), corpus: listaCorpus()
 }));
 ruta('PUT', '/api/ajustes', async q => { const b = await json(q); if ('tema' in b) b.tema = sanea(b.tema); if ('nombre' in b) b.nombre = String(b.nombre || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 40) || 'IA Offline'; if ('modo' in b && !['manual', 'local', 'pin', 'externa', 'hibrido'].includes(b.modo)) delete b.modo; if ('velocidad' in b && !VEL[b.velocidad]) delete b.velocidad;
-  for (const [k, v] of Object.entries(b)) ponAjuste(k, v); if (!permitido()) cerrar(); return { ...ajustes(), velocidad: rapidez() }; });
+  for (const [k, v] of Object.entries(b)) ponAjuste(k, v); if ('modo' in b && !modoPermiteRed()) await cerrarRedApp(); return { ...ajustes(), velocidad: rapidez() }; });
 const enMarcha = () => arrancar().then(r => { if (r?.fase === 'listo' && ajustes().hablar && voz.hayVoz() && os.totalmem() > 6e9) voz.preparar(); }).catch(e => Object.assign(motor, { fase: 'error', detalle: e.message }));
 ruta('POST', '/api/motor', async () => { enMarcha(); return { ok: 1 }; });
-ruta('POST', '/api/modelos/traer', async (q, s) => { const b = await json(q); if (!permitido()) throw new Error('En este modo el programa no sale a internet.'); comprueba(b.pin); const m = MEJORES.find(x => x.id === b.id); if (!m) throw new Error('No conozco ese modelo.'); const d = fs.statfsSync(RAIZ), hueco = d.bavail * d.bsize / 1e9; if (hueco < m.gb * 1.04) throw new Error(`No cabe: hacen falta ${m.gb.toLocaleString('es-ES')} GB y quedan ${hueco.toFixed(1).replace('.', ',')} GB libres.`); const id = hacer('insert into conexiones(fecha,host,que,ok) values(?,?,?,0)', ahora(), 'registry.ollama.ai', 'Descarga de la IA ' + m.nombre).lastInsertRowid; return flujo(q, s, async (env, senal) => { let u = 0; await traer(m.id, x => { if (Date.now() - u > 300 || x.que === 'success') { u = Date.now(); env('avance', x); } }, senal); hacer('update conexiones set ok=1 where id=?', id); ponAjuste('modelo', m.id); env('fin', 1); enMarcha(); }); });
+let descargandoModelos=0;
+async function cerrarRedApp(){const detener=descargandoModelos>0&&motor.tipo==='incluido';cerrar();if(detener){await parar();if(ajustes().motor!=='ninguno')enMarcha();}return estadoRed();}
+ruta('POST', '/api/modelos/traer', async (q,s)=>{
+  const b=await json(q);if(!permitido())throw new Error('Internet bloqueado. Habilítalo con tu PIN.');
+  comprueba(b.pin);if(motor.tipo!=='incluido')throw new Error('Solo se permite descargar con el motor local incluido.');
+  const m=MEJORES.find(x=>x.id===b.id);if(!m)throw new Error('No conozco ese modelo.');
+  const d=fs.statfsSync(RAIZ),hueco=d.bavail*d.bsize/1e9;if(hueco<m.gb*1.04)throw new Error(`No cabe: hacen falta ${m.gb.toFixed(1)} GB.`);
+  const id=hacer('insert into conexiones(fecha,host,que,ok) values(?,?,?,0)',ahora(),'registry.ollama.ai','Descarga de la IA '+m.nombre).lastInsertRowid;
+  return flujo(q,s,async(env,senal)=>{const op=controlRed.iniciar({senal,tipo:'modelo'});descargandoModelos++;
+    try{let u=0;await traer(m.id,x=>{if(Date.now()-u>300||x.que==='success'){u=Date.now();env('avance',x);}},op.signal);op.comprobar();
+      hacer('update conexiones set ok=1 where id=?',id);ponAjuste('modelo',m.id);env('fin',1);enMarcha();
+    }finally{descargandoModelos--;op.terminar();}
+  });
+});
 ruta('POST', '/api/modelos/quitar', async q => { const { id } = await json(q); if (id === motor.modelo) throw new Error('Es el que estás usando. Elige antes otro.'); await quitar(id); return { ok: 1 }; });
 ruta('GET', '/api/grafico', (q, s) => { const t = Buffer.from(new URL(q.url, 'http://x').searchParams.get('d') || '', 'base64url').toString('utf8').slice(0, 20000), o = leeGrafico(t), b = o && pngGrafico(o); if (!b) { s.writeHead(404); return void s.end(); } s.writeHead(200, { 'content-type': 'image/png', 'cache-control': 'private, max-age=3600' }); s.end(b); });
 
@@ -115,14 +128,16 @@ ruta('POST', '/api/chat', async (q, s) => { const b = await json(q); return fluj
 // internet, siempre con PIN
 ruta('POST', '/api/internet/pin', async q => { const b = await json(q); ponPin(b.nuevo, b.viejo); return { ok: 1 }; });
 ruta('POST', '/api/internet/buscar', async q => buscarFuera(await json(q)));
-ruta('POST', '/api/internet/cerrar', () => { cerrar(); return { ok: 1 }; });
+ruta('GET','/api/internet/estado',()=>({...estadoRed(),pin:hayPin()}));
+ruta('POST','/api/internet/cerrar',async()=>({ok:1,...await cerrarRedApp(),pin:hayPin()}));
+ruta('POST','/api/internet/abrir',async q=>({ok:1,...habilitarRed((await json(q)).pin),pin:hayPin()}));
 ruta('GET', '/api/internet/registro', () => todo('select fecha,host,que,ok from conexiones order by id desc limit 200'));
-ruta('POST', '/api/internet/guardar', async (q, s) => { const b = await json(q), l = elegidos(b.permiso, b.cuales || []); return flujo(q, s, async env => {
-  const llave = x => String(x || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ''), ya = new Map(todo('select id,csl,titulo from fuentes').flatMap(f => { const c = J(f.csl); return [[llave(c.DOI || c.title || f.titulo), f.id]]; })), hechas = [], notas = [];
-  for (const [i, x] of l.entries()) { env('paso', `${i + 1} de ${l.length}: ${x.titulo.slice(0, 80)}`); const k = llave(x.doi || x.titulo); if (ya.has(k)) { hechas.push(ya.get(k)); notas.push(`«${x.titulo}» ya estaba en tu biblioteca.`); continue; }
-    let tr = x.resumen ? [{ lugar: 'resumen', texto: x.resumen }] : [], tmp = '', hash = '', nombre = x.titulo.replace(/[^\p{L}\p{N} ]+/gu, ' ').slice(0, 80); if (b.pdf && x.pdf) { tmp = nuevoId() + '.pdf'; const f = path.join(TMP, tmp); try { env('paso', 'Descargando el PDF…'); await bajarPdf(x.pdf, f); const r = await leer(f, 'a.pdf', 0, () => { }); if (r.trozos.length) tr = r.trozos; hash = crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex'); nombre += '.pdf'; } catch (e) { fs.rmSync(f, { force: true }); tmp = ''; notas.push(`No he podido traer el PDF de «${x.titulo}»: ${e.message}.`); } }
-    const t = tr.map(y => y.texto).join('\n'), r = guardarFuente({ nombre, tipo: tmp ? 'pdf' : 'ficha', trozos: tr, tmp, hash }, x.csl, t ? heuristico(t, 10) : null, ''); if (tmp) fs.rmSync(path.join(TMP, tmp), { force: true }); hechas.push(r.id); ya.set(k, r.id); if (!tr.length) notas.push(`«${x.titulo}» viene sin resumen: sirve para citarla, pero no conozco su contenido.`); }
-  cerrar(); env('fin', { ids: hechas, notas });
+ruta('POST', '/api/internet/guardar', async (q, s) => { const b = await json(q), l = elegidos(b.permiso, b.cuales || []); return flujo(q, s, async (env,senal) => {
+  const op=controlRed.iniciar({senal,tipo:'guardar-fuentes'});try{const llave = x => String(x || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ''), ya = new Map(todo('select id,csl,titulo from fuentes').flatMap(f => { const c = J(f.csl); return [[llave(c.DOI || c.title || f.titulo), f.id]]; })), hechas = [], notas = [];
+  for (const [i, x] of l.entries()) { op.comprobar(); env('paso', `${i + 1} de ${l.length}: ${x.titulo.slice(0, 80)}`); const k = llave(x.doi || x.titulo); if (ya.has(k)) { hechas.push(ya.get(k)); notas.push(`«${x.titulo}» ya estaba en tu biblioteca.`); continue; }
+    let tr = x.resumen ? [{ lugar: 'resumen', texto: x.resumen }] : [], tmp = '', hash = '', nombre = x.titulo.replace(/[^\p{L}\p{N} ]+/gu, ' ').slice(0, 80); if (b.pdf && x.pdf) { tmp = nuevoId() + '.pdf'; const f = path.join(TMP, tmp); try { env('paso', 'Descargando el PDF…'); await bajarPdf(x.pdf, f,op); const r = await leer(f, 'a.pdf', 0, () => { }); if (r.trozos.length) tr = r.trozos; hash = crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex'); nombre += '.pdf'; } catch (e) { fs.rmSync(f, { force: true }); tmp = ''; notas.push(`No he podido traer el PDF de «${x.titulo}»: ${e.message}.`); } }
+    op.comprobar(); const t = tr.map(y => y.texto).join('\n'), r = guardarFuente({ nombre, tipo: tmp ? 'pdf' : 'ficha', trozos: tr, tmp, hash }, x.csl, t ? heuristico(t, 10) : null, ''); if (tmp) fs.rmSync(path.join(TMP, tmp), { force: true }); hechas.push(r.id); ya.set(k, r.id); if (!tr.length) notas.push(`«${x.titulo}» viene sin resumen: sirve para citarla, pero no conozco su contenido.`); }
+  revocarPermisos(); env('fin', { ids: hechas, notas }); } finally {op.terminar();}
 }); });
 
 // encargos: analizar o mejorar un texto entero, por partes si es largo
