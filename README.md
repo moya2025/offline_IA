@@ -105,4 +105,12 @@ Nombre, logo, colores, letra, tamaño y modo oscuro. Hay seis diseños listos y 
 
 Está en [`fuente`](fuente) y se compila con `construir.sh`. Esa carpeta no va en el ZIP. Los archivos de más de 100 MB van partidos porque GitHub no los admite enteros: `INICIAR` los une la primera vez y comprueba su huella SHA-256.
 
+Para compilar en Linux, después de `npm ci`, define las rutas de los estilos CSL y del paquete de canvas correspondiente. No se presupone ninguna carpeta personal del desarrollador. Ejemplo para preparar el paquete Windows:
+
+```bash
+CSL=/ruta/a/citation-style-language LIENZO=/ruta/al/paquete-canvas-windows ./construir.sh /ruta/al/programa
+```
+
+Para un paquete Linux, añade el argumento `linux` y omite `LIENZO`. Se mantienen los requisitos de fuentes y dependencias de compilación.
+
 De quién es cada pieza y con qué licencia: [LICENCIAS.md](LICENCIAS.md).
