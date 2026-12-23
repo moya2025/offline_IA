@@ -1,9 +1,11 @@
 // Motor de lenguaje: Ollama, incluido en el pendrive. Se habla con él solo por 127.0.0.1 y con la nube apagada.
-import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os'; import net from 'node:net'; import { spawn, execFile } from 'node:child_process';
+import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os'; import net from 'node:net'; import http from 'node:http'; import { spawn, execFile } from 'node:child_process';
 import { RAIZ, DATOS, ajustes, todo, uno, hacer } from './base.mjs';
 export const estado = { fase: 'parado', tipo: '', modelo: '', detalle: '', url: '', ligero: false, ve: false, gpu: null };
 const WIN = process.platform === 'win32', MOD = process.env.IA_MODELOS || path.join(RAIZ, 'modelos', 'ollama'), VISION = 'vision:500m';
 const hay = l => l.find(f => f && fs.existsSync(f)), pausa = ms => new Promise(r => setTimeout(r, ms)), pon = o => Object.assign(estado, o);
+// Conexión con el motor sin límite de espera: «fetch» corta a los cinco minutos, y leer un archivo largo sin tarjeta gráfica puede tardar más.
+const pideA = (u, { method = 'GET', headers = {}, body, signal } = {}) => new Promise((ok, mal) => { const r = http.request(u, { method, signal, agent: false, headers: { ...headers, ...(body === undefined ? {} : { 'content-length': Buffer.byteLength(body) }) } }, res => { const todo = async () => { const l = []; for await (const c of res) l.push(c); return Buffer.concat(l).toString('utf8'); }; ok({ ok: res.statusCode < 300, status: res.statusCode, body: res, text: todo, json: async () => JSON.parse(await todo()) }); }); r.on('error', mal); r.end(body); });
 const incluido = () => process.env.IA_OLLAMA || hay([path.join(RAIZ, 'motor', 'ollama', WIN ? 'ollama.exe' : 'bin/ollama')]);
 let proc = null, turno = 0, gpu;
 export async function hardware() {
@@ -12,7 +14,7 @@ export async function hardware() {
 }
 /* ---------- modelos ---------- */
 export let modelos = [];
-const json = async (u, ms = 5000, cuerpo) => { const r = await fetch(u, { signal: AbortSignal.timeout(ms), ...(cuerpo ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(cuerpo) } : {}) }); const j = await r.json(); if (!r.ok) throw new Error(j.error || 'error ' + r.status); return j; };
+const json = async (u, ms = 5000, cuerpo) => { const r = await pideA(u, { signal: AbortSignal.timeout(ms), ...(cuerpo ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(cuerpo) } : {}) }); const j = await r.json(); if (!r.ok) throw new Error(j.error || 'error ' + r.status); return j; };
 export const ocupa = m => m.gb * 1.12 + .5 + contexto() / 32768 * .6, cabe = m => ocupa(m) <= Math.max(gpu?.vram || 0, os.totalmem() / 1.074e9 * .7);
 export async function lista(u = estado.url) {
   const j = await json(u + '/api/tags'), l = (j.models || []).filter(m => !m.remote_host && !m.remote_model && !/[:-]cloud$/.test(m.name) && !/embed/i.test(m.name)).map(m => ({ archivo: m.name, gb: +(m.size / 1e9).toFixed(2), ve: (m.capabilities || []).includes('vision') }));
@@ -59,11 +61,11 @@ export const fichas = t => Math.ceil(t.length / 3.3);   // estimación prudente 
 /* ---------- hablar ---------- */
 export async function hablar(m, o = {}) { const t0 = Date.now(); let t1 = 0; const r = await pedir(m, { ...o, alLlegar: x => { t1 ||= Date.now(); o.alLlegar?.(x); } }), fin = Date.now(); return { ...r, ms: fin - t0, tps: r.tps || (t1 && fin - t1 > 400 ? +(fichas(r.texto) / ((fin - t1) / 1000)).toFixed(1) : 0) }; }
 // Si el motor se cae antes de escribir nada, se levanta solo y se repite una vez.
-async function pedir(m, o = {}) { let algo = false; try { return await pedirUna(m, { ...o, alLlegar: x => { algo = true; o.alLlegar?.(x); } }); } catch (e) { if (algo || o.senal?.aborted || !/unexpected EOF|has unexpectedly stopped|runner|fetch failed|ECONNRESET|terminated/i.test(e.message + (e.cause?.code || ''))) throw e; await pausa(2500); for (let i = 0; i < 400 && estado.fase === 'cargando' && !o.forzado && !o.senal?.aborted; i++) await pausa(500); return pedirUna(m, o); } }
+async function pedir(m, o = {}) { let algo = false; try { return await pedirUna(m, { ...o, alLlegar: x => { algo = true; o.alLlegar?.(x); } }); } catch (e) { if (algo || o.senal?.aborted || !/unexpected EOF|has unexpectedly stopped|runner|socket hang up|aborted|ECONNRESET|ECONNREFUSED|terminated/i.test(e.message + (e.cause?.code || ''))) throw e; await pausa(2500); for (let i = 0; i < 400 && estado.fase === 'cargando' && !o.forzado && !o.senal?.aborted; i++) await pausa(500); return pedirUna(m, o); } }
 async function pedirUna(messages, { max = 1600, temperatura, esquema, senal, alLlegar, alPensar, modelo = estado.modelo, piensa = false, ctx = contexto(), forzado, inicio } = {}) {
   if (estado.fase !== 'listo' && !forzado) throw new SinMotor(estado.detalle || 'La IA todavía no está lista.');
   const oss = /gpt-oss/i.test(modelo), a = ajustes(); if (inicio) messages = [...messages, { role: 'assistant', content: inicio }];
-  const r = await fetch(estado.url + '/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, signal: senal, body: JSON.stringify({ model: modelo, messages, stream: true, ...(modelo === VISION ? {} : { think: oss ? (piensa ? 'medium' : 'low') : piensa }), keep_alive: modelo === VISION ? '3m' : '4h', ...(esquema ? { format: esquema } : {}), options: { num_ctx: ctx, num_predict: max + (oss ? 700 : piensa ? 2500 : 0), temperature: temperatura ?? Math.min(a.temperatura, estado.ligero ? .45 : 2), top_p: .85, top_k: 30, ...(a.hilos ? { num_thread: a.hilos } : {}), repeat_penalty: 1 } }) });
+  const r = await pideA(estado.url + '/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, signal: senal, body: JSON.stringify({ model: modelo, messages, stream: true, ...(modelo === VISION ? {} : { think: oss ? (piensa ? 'medium' : 'low') : piensa }), keep_alive: modelo === VISION ? '3m' : '4h', ...(esquema ? { format: esquema } : {}), options: { num_ctx: ctx, num_predict: max + (oss ? 700 : piensa ? 2500 : 0), temperature: temperatura ?? Math.min(a.temperatura, estado.ligero ? .45 : 2), top_p: .85, top_k: 30, ...(a.hilos ? { num_thread: a.hilos } : {}), repeat_penalty: 1 } }) });
   if (!r.ok) { const t = await r.text(), e = new Error('La IA respondió con un error: ' + t.slice(0, 300)); e.desborda = /context|exceed/i.test(t); throw e; }
   let q = '', t = inicio || '', c = '', tps = 0; const d = new TextDecoder(); if (inicio) alLlegar?.(inicio);
   for await (const b of r.body) { q += d.decode(b, { stream: true }); const l = q.split('\n'); q = l.pop(); for (const x of l) if (x.trim()) { const j = JSON.parse(x); if (j.error) throw new Error(j.error); if (j.message?.thinking) alPensar?.(j.message.thinking); if (j.message?.content) { t += j.message.content; alLlegar?.(j.message.content); } if (j.done) { c = j.done_reason; if (j.eval_count > 12 && j.eval_duration) tps = +(j.eval_count / (j.eval_duration / 1e9)).toFixed(1); } } }
@@ -80,10 +82,10 @@ export async function describir(b64, pregunta, { senal, max = 220 } = {}) {
 }
 /* ---------- traer un modelo mejor: solo cuando la persona lo pide con su PIN ---------- */
 export async function traer(id, alPaso, senal) {
-  if (!estado.url) throw new Error('Abre antes la IA.'); const r = await fetch(estado.url + '/api/pull', { method: 'POST', headers: { 'content-type': 'application/json' }, signal: senal, body: JSON.stringify({ model: id, stream: true }) }); if (!r.ok) throw new Error((await r.text()).slice(0, 300)); let q = '', bien = false; const d = new TextDecoder();
+  if (!estado.url) throw new Error('Abre antes la IA.'); const r = await pideA(estado.url + '/api/pull', { method: 'POST', headers: { 'content-type': 'application/json' }, signal: senal, body: JSON.stringify({ model: id, stream: true }) }); if (!r.ok) throw new Error((await r.text()).slice(0, 300)); let q = '', bien = false; const d = new TextDecoder();
   for await (const b of r.body) { q += d.decode(b, { stream: true }); const l = q.split('\n'); q = l.pop(); for (const x of l) if (x.trim()) { const j = JSON.parse(x); if (j.error) throw new Error(/connect|dial|lookup|proxy|EOF|timeout/i.test(j.error) ? 'No he podido conectar con ollama.com. Comprueba la conexión.' : j.error); if (j.status === 'success') bien = true; alPaso({ que: j.status, hecho: j.completed || 0, total: j.total || 0 }); } } if (!bien) throw new Error('La descarga se ha cortado. Si la repites, sigue por donde iba.'); await lista();
 }
-export async function quitar(id) { const r = await fetch(estado.url + '/api/delete', { method: 'DELETE', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ model: id }) }); if (!r.ok) throw new Error('No he podido quitar ese modelo.'); await lista(); }
+export async function quitar(id) { const r = await pideA(estado.url + '/api/delete', { method: 'DELETE', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ model: id }) }); if (!r.ok) throw new Error('No he podido quitar ese modelo.'); await lista(); }
 
 // Chat sin límite: lo antiguo se resume y sigue guardado entero en el pendrive.
 export function previstos(chat, sistema) { const c = uno('select * from chats where id=?', chat); const m = todo('select id,rol,texto from mensajes where chat=? and id>? order by id', chat, c.hasta); return { c, m, usados: fichas(sistema + c.resumen) + m.reduce((s, x) => s + fichas(x.texto) + 6, 0) }; }
