@@ -1,5 +1,6 @@
 // Memoria del pendrive: SQLite en un solo archivo, sin instalar nada.
 import { DatabaseSync } from 'node:sqlite';
+import { iniciarInteligencia, buscarEvolutivo, coberturaEvolutiva, pistasEvolutivas } from './inteligencia.mjs';
 import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto';
 
 export const RAIZ = process.env.IA_RAIZ || path.resolve(import.meta.dirname, '..');
@@ -31,6 +32,8 @@ create table if not exists adjuntos(id text primary key, chat text references ch
 create table if not exists creaciones(id text primary key, chat text default '', titulo text, tipo text, formato text default '', creado text, tocado text);
 create table if not exists creacion_versiones(id integer primary key, creacion text references creaciones on delete cascade, texto text, motivo text, creado text);`);
 
+iniciarInteligencia(db);
+
 export const ahora = () => new Date().toISOString();
 export const nuevoId = () => crypto.randomUUID().slice(0, 12);
 export const todo = (sql, ...p) => db.prepare(sql).all(...p);
@@ -52,23 +55,12 @@ pag pp vol num doi http https www com org et al cap fig tabla figura`.split(/\s+
 // Búsqueda por raíz aproximada: funciona sin modelo de embeddings y con plurales y conjugaciones.
 const NIVELES = [[/infantil/, 'Infantil'], [/primaria/, 'Primaria'], [/secundaria/, 'Secundaria'], [/bachiller/, 'Bachillerato'], [/universi|formacion del profesorado|magisterio|posgrado/, 'Universidad'], [/museo/, 'Museos']];
 export function buscar(consulta, n = 6, fuentes = null) {
-  consulta = consulta.replace(/\bE\.?S\.?O\b\.?/g, 'secundaria'); const cn = norma(consulta), niv = NIVELES.filter(([r]) => r.test(cn)).map(x => x[1]);
-  const pal = [...new Set(norma(consulta).split(' ').filter(w => w.length > 2 && !VACIAS.has(w)))].slice(0, 24);
-  if (!pal.length) return [];
-  const q = pal.map(w => w.length > 5 ? `"${w.slice(0, Math.max(5, w.length - 2))}"*` : `"${w}"*`).join(' OR ');
-  const filas = todo(`select t.id,t.lugar,t.texto,t.orden,f.id fuente,f.clave,f.titulo,f.tipo,f.nivel,bm25(trozos_fts) p
-    from trozos_fts join trozos t on t.id=trozos_fts.rowid join fuentes f on f.id=t.fuente
-    where trozos_fts match ? order by p limit 60`, q).filter(r => !fuentes?.length || fuentes.includes(r.fuente)); if (niv.length) { for (const r of filas) if (niv.includes(r.nivel)) r.p = r.p * 1.6 - 1; filas.sort((a, b) => a.p - b.p); }
-  const cuenta = {}, sal = [];
-  for (const r of filas) { cuenta[r.fuente] = (cuenta[r.fuente] || 0) + 1; if (cuenta[r.fuente] <= 3) sal.push(r); if (sal.length >= n) break; }
-  return sal;
+  return buscarEvolutivo(todo, consulta, n, fuentes, VACIAS, NIVELES);
 }
-
-// ¿La biblioteca cubre lo que se pregunta? Parte de las palabras importantes que aparecen en lo encontrado.
-export function cobertura(consulta, filas) { const p = [...new Set(norma(consulta).split(' ').filter(w => w.length > 3 && !VACIAS.has(w)))]; if (!p.length) return 1; const t = ' ' + filas.map(f => norma(f.titulo + ' ' + f.texto)).join(' '); return p.filter(w => t.includes(' ' + w.slice(0, Math.max(4, w.length - 2)))).length / p.length; }
+export function cobertura(consulta, filas) { return coberturaEvolutiva(consulta, filas, VACIAS); }
 // Se queda con las frases del fragmento que tienen que ver con la pregunta: menos que leer, respuesta más rápida.
 export function recorta(texto, consulta, max) {
-  if (texto.length <= max) return texto; const p = norma(consulta).split(' ').filter(w => w.length > 3 && !VACIAS.has(w)).map(w => w.slice(0, Math.max(4, w.length - 2))), fr = []; let h = '';
+  if (texto.length <= max) return texto; const p = norma(pistasEvolutivas(consulta, VACIAS)).split(' ').filter(w => w.length > 3 && !VACIAS.has(w)).map(w => w.slice(0, Math.max(4, w.length - 2))), fr = []; let h = '';
   for (const l of texto.split('\n')) { const m = l.match(/^#{1,6}\s+(.*)/); if (m) h = m[1].trim(); else for (const f of l.split(/(?<=[.!?…]["»”)]?)\s+(?=[\p{Lu}¿¡«"“(-])/u)) if (f.trim()) fr.push({ f: f.trim(), h }); }
   if (!fr.length) return texto.slice(0, max); const hay = (t, w) => (' ' + norma(t)).includes(' ' + w), pt = fr.map((x, i) => ({ ...x, i, v: p.reduce((a, w) => a + (hay(x.f, w) ? 1 : hay(x.h, w) ? .6 : 0), 0) - (/hasta dónde se ha leído/i.test(x.f) ? 2 : 0) - i * .02 })).sort((a, b) => b.v - a.v), sel = []; let n = 0;
   for (const x of pt) { if (n && n + x.f.length > max) continue; sel.push(x); n += x.f.length; if (n > max * .9) break; } let ant = null; return sel.sort((a, b) => a.i - b.i).map(x => { const t = x.h && x.h !== ant ? `${x.h}: ` : ''; ant = x.h; return t + x.f; }).join(' ').slice(0, max + 120);

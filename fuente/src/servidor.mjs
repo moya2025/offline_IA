@@ -170,10 +170,45 @@ ruta('POST', '/api/propuesta/:id', async (q, s, p) => {
 const CORPUS = path.join(RAIZ, 'corpus');
 function listaCorpus() { let l = []; try { l = fs.readdirSync(CORPUS, { withFileTypes: true }).filter(d => d.isDirectory()); } catch { } const ya = new Set(todo('select hash from fuentes').map(f => f.hash)); return l.map(d => { const f = fichasDe(d.name); let info = {}; try { info = J(fs.readFileSync(path.join(CORPUS, d.name, 'corpus.json'), 'utf8')); } catch { } return { id: d.name, nombre: info.nombre || d.name, descripcion: info.descripcion || '', total: f.length, nuevas: f.filter(x => !ya.has(x.hash)).length }; }); }
 const fcache = new Map(); function fichasDe(n) { const d = path.join(CORPUS, path.basename(n)), sal = []; const ver = p => { for (const e of fs.readdirSync(p, { withFileTypes: true })) { const f = path.join(p, e.name); if (e.isDirectory()) ver(f); else if (/\.(md|pdf|docx?|pptx)$/i.test(e.name) && !/^(LEEME|README|INDICE)/i.test(e.name)) { const st = fs.statSync(f), k = f + st.mtimeMs + st.size; if (!fcache.has(k)) fcache.set(k, crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex')); sal.push({ f, n: e.name, hash: fcache.get(k) }); } } }; if (fs.existsSync(d)) ver(d); return sal; }
-async function cargaCorpus(id, env = () => { }) { const ya = new Set(todo('select hash from fuentes').map(f => f.hash)); let n = 0, mal = []; const l = fichasDe(id).filter(x => !ya.has(x.hash)); for (const x of l) { env('paso', `${n + mal.length + 1} de ${l.length}: ${x.n}`); try { const r = await leer(x.f, x.n); let csl, nivel = '', mapa; if (/\.md$/i.test(x.n)) { const c = cabeceraMd(r.trozos[0].texto); r.trozos[0].texto = c.cuerpo; csl = c.csl; nivel = c.nivel; mapa = c.mapa; } const lat = x.f + '.csl.json'; if (!csl && fs.existsSync(lat)) { csl = J(fs.readFileSync(lat, 'utf8')); nivel = csl.nivel || ''; delete csl.nivel; } if (!r.trozos.length) throw new Error('sin texto legible'); const igual = csl?.title && uno('select id from fuentes where titulo=? and hash<>?', csl.title, ''); if (igual) { hacer('update fuentes set hash=? where id=?', x.hash, igual.id); n++; continue; } const t = r.trozos.map(y => y.texto).join('\n\n'), tmp = nuevoId() + path.extname(x.n); fs.copyFileSync(x.f, path.join(TMP, tmp)); guardarFuente({ nombre: x.n, tipo: path.extname(x.n).slice(1).toLowerCase(), trozos: r.trozos, hash: x.hash, tmp }, csl || adivinaFicha(x.n, r, t), mapa || heuristico(t, 12), nivel); fs.rmSync(path.join(TMP, tmp), { force: true }); n++; } catch (e) { mal.push(x.n + ': ' + e.message); } await new Promise(setImmediate); } return { guardadas: n, fallos: mal }; }
-ruta('POST', '/api/corpus/:id', async (q, s, p) => { const b = await json(q); if (b.confirmo !== true) throw new Error('Necesito tu sí para guardar el corpus.'); return flujo(q, s, async env => env('fin', await cargaCorpus(p.id, env))); });
-// Lo que el programa trae aprendido entra solo la primera vez. Lo que borres no vuelve.
-async function sembrar() { for (const c of listaCorpus()) if (!(ajustes().corpusVisto || []).includes(c.id)) try { await cargaCorpus(c.id); ponAjuste('corpusVisto', [...(ajustes().corpusVisto || []), c.id]); } catch (e) { console.error('No he podido cargar ' + c.id + ': ' + e.message); } }
+async function cargaCorpus(id, env = () => {}, automatico = false) {
+  const ya = new Set(todo('select hash from fuentes').map(f => f.hash));
+  const vistos = new Set(todo('select hash from ia_corpus_vistos where corpus=?',id).map(f=>f.hash));
+  let n=0, mal=[];
+  const l=fichasDe(id).filter(x=>!automatico||!vistos.has(x.hash));
+  for (const x of l) {
+    if(ya.has(x.hash)) {hacer('insert or ignore into ia_corpus_vistos values(?,?)',id,x.hash);continue;}
+    env('paso', `${n+mal.length+1} de ${l.length}: ${x.n}`);let tmp='';
+    try {
+      const r=await leer(x.f,x.n);let csl,nivel='',mapa;
+      if(!r.trozos.length)throw new Error('sin texto legible');
+      if(/\.md$/i.test(x.n)){const c=cabeceraMd(r.trozos[0].texto);r.trozos[0].texto=c.cuerpo;csl=c.csl;nivel=c.nivel;mapa=c.mapa;}
+      const lat=x.f+'.csl.json';if(!csl&&fs.existsSync(lat)){csl=J(fs.readFileSync(lat,'utf8'));nivel=csl.nivel||'';delete csl.nivel;}
+      const t=r.trozos.map(y=>y.texto).join('\n\n');tmp=nuevoId()+path.extname(x.n);fs.copyFileSync(x.f,path.join(TMP,tmp));
+      // El título no identifica el contenido. Si cambia la huella, conserva la nueva versión como fuente independiente.
+      guardarFuente({nombre:x.n,tipo:path.extname(x.n).slice(1).toLowerCase(),trozos:r.trozos,hash:x.hash,tmp},csl||adivinaFicha(x.n,r,t),mapa||heuristico(t,12),nivel);
+      ya.add(x.hash);hacer('insert or ignore into ia_corpus_vistos values(?,?)',id,x.hash);n++;
+    }catch(e){mal.push(x.n+': '+e.message);}finally{if(tmp)fs.rmSync(path.join(TMP,tmp),{force:true});}
+    await new Promise(setImmediate);
+  }
+  return {guardadas:n,fallos:mal};
+}
+ruta('POST', '/api/corpus/:id', async (q,s,p)=>{const b=await json(q);if(b.confirmo!==true)throw new Error('Necesito tu sí para guardar el corpus.');return flujo(q,s,async env=>env('fin',await cargaCorpus(p.id,env)));});
+// Corpus incluidos: registro por huella. No restaura automáticamente archivos que la persona borró.
+async function sembrar(){
+  for(const c of listaCorpus())try{
+    const visitado=(ajustes().corpusVisto||[]).includes(c.id);
+    // Migración conservadora: los corpus ya visitados antes de esta versión se consideran conocidos.
+    // Los no indexados siguen disponibles para importación manual en Biblioteca.
+    if(visitado&&!uno('select 1 ok from ia_corpus_migrados where corpus=?',c.id)){
+      for(const f of fichasDe(c.id))hacer('insert or ignore into ia_corpus_vistos values(?,?)',c.id,f.hash);
+      hacer('insert or ignore into ia_corpus_migrados values(?)',c.id);continue;
+    }
+    hacer('insert or ignore into ia_corpus_migrados values(?)',c.id);
+    const r=await cargaCorpus(c.id,()=>{},true);
+    if(r.fallos.length)console.error('Corpus '+c.id+': '+r.fallos.join('; '));
+    else if(!visitado)ponAjuste('corpusVisto',[...(ajustes().corpusVisto||[]),c.id]);
+  }catch(e){console.error('No he podido cargar '+c.id+': '+e.message);}
+}
 
 // biblioteca y mapa
 ruta('GET', '/api/biblioteca', () => todo('select id,clave,titulo,tipo,nivel,palabras,archivo,resumen,csl,creado from fuentes order by creado desc').map(f => ({ ...f, csl: J(f.csl) })));

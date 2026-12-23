@@ -1,6 +1,6 @@
 # IA Offline
 
-Una IA completa en un pendrive: conversa, escucha y habla, lee cualquier archivo y crea Word, PDF, PowerPoint, Excel, páginas, juegos y diagramas. **Todo viene dentro**, también Ollama y el modelo. Funciona sin internet y sin instalar nada.
+Una inteligencia artificial local en un pendrive: investiga en su biblioteca, razona, aprende de fuentes y correcciones autorizadas, propone soluciones, conversa, escucha y habla. También lee archivos y crea Word, PDF, PowerPoint, Excel, páginas, juegos y diagramas. **Todo viene dentro**, también Ollama y el modelo. Funciona sin internet y sin instalar nada.
 
 ## Descargar
 
@@ -73,6 +73,17 @@ Cada cita se comprueba: si la fuente no dice lo que pone en la frase, el program
 
 El material son fichas y resúmenes con enlace a la fuente. `AMPLIAR_CORPUS.bat` busca y descarga los documentos abiertos, sobre este tema o sobre otro. Comprueba en el BOE que cada ley sigue vigente.
 
+## Aprendizaje continuo y diagnóstico
+
+- Escribe `/aprendizaje` en el chat: muestra fuentes, fragmentos, conceptos, reglas, correcciones y cobertura de consultas reales.
+- Después de una respuesta normal, `/evaluar bien` o `/evaluar mal: motivo` guarda una evaluación. `/corregir respuesta correcta` autoriza una corrección persistente; la IA la recuperará en consultas suficientemente parecidas como material aportado por la persona, no como una fuente verificada.
+- `/correcciones` enumera las correcciones y `/olvidar-correccion ID` elimina una. No se entrenan automáticamente los pesos.
+- `PROBAR_IA.bat`: prueba la biblioteca real y muestra RAM, GPU NVIDIA si se detecta, cobertura y tiempo de búsqueda. No evalúa la exactitud de las respuestas generadas.
+- `PREPARAR_APRENDIZAJE.bat`: exporta solo las correcciones autorizadas a un dataset JSONL local. No entrena ni sube datos; el informe indica si hay suficientes ejemplos para plantear un piloto, no certifica calidad.
+- `AMPLIAR_CONOCIMIENTO.bat`: busca documentos abiertos de historia/cultura Pop Art, TFG o educación, con PIN. El resultado depende de los proveedores y de las licencias; no trae todos los PDF ya descargados.
+- La recuperación combina búsqueda de raíces, equivalencias bilingües y ranking de conceptos. No necesita internet ni un modelo de embeddings adicional.
+- Los corpus incluidos registran las huellas ya procesadas; los nuevos archivos se incorporan al arrancar. La migración conserva los corpus ya visitados: si falta algún archivo antiguo, impórtalo deliberadamente desde Biblioteca. Los documentos borrados no reaparecen automáticamente después de la migración.
+
 ## Internet, cerrado con PIN
 
 No sale nada a internet por su cuenta. Si le pides que busque, te enseña **qué frase saldría y a qué webs**, y te pide tu PIN. Busca en Wikipedia, Crossref, DOAJ y ERIC. Todo lo que sale queda apuntado.
@@ -88,7 +99,7 @@ Lleva Qwen3.5 4B. En **Ajustes > La IA** puedes traer una mayor con un clic, con
 ## Lo que conviene saber
 
 - Se equivoca a veces, sobre todo en fechas, títulos y cuentas. Revisa cada dato antes de entregarlo.
-- «Aprender» es leer tus textos y consultarlos al responder. El modelo no se reentrena.
+- El aprendizaje documental y las correcciones persisten y se consultan al responder. La búsqueda conceptual no es un embedding neuronal. El modelo aún no se reentrena; preparar un dataset es solo el paso previo.
 - Trabajar sin internet no cambia lo que ve un detector de IA ni evita el plagio. Documentos > Registro guarda quién escribió qué y las versiones anteriores.
 - El pendrive no va cifrado. Haz copias de `datos` y no la subas a GitHub.
 

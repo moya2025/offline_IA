@@ -111,3 +111,6 @@ Si ya tenías una versión, conserva datos y revisa Biblioteca > Corpus.
 VERIFICAR_CONOCIMIENTO.bat comprueba los ficheros y si están indexados.
 La memoria crece con fuentes y correcciones confirmadas, no reentrenando
 los pesos del modelo. El catálogo Tate usa datos históricos de 2014.
+
+APRENDIZAJE CONTINUO
+Escribe /aprendizaje en el chat; después de una respuesta, usa /evaluar bien, /evaluar mal: motivo o /corregir respuesta correcta. /correcciones lista la memoria. /olvidar-correccion ID elimina. PROBAR_IA.bat diagnostica GPU y biblioteca. PREPARAR_APRENDIZAJE.bat exporta ejemplos locales autorizados, sin reentrenar. AMPLIAR_CONOCIMIENTO.bat busca documentos abiertos previa autorización con PIN. No guardes datos ni claves privadas en GitHub.
